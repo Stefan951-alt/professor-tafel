@@ -1,7 +1,7 @@
 ---
 name: professor-tafel
 description: Turns lecture notes, slides, a PDF script, a book chapter or just a topic into an interactive video lecture page. A drawn professor (male or female) at a chalkboard writes formulas live, points at them with a stick, speaks with subtitles and sets quiz questions, and the student can interrupt at any time and talk to the professor like an online tutor. Use when someone wants to learn or teach a topic step by step with a professor at the board, asks for a lecture video, an online tutor or a chalkboard explanation ("Professor an der Tafel", "erklär mir das wie ein Professor"), or wants their study material turned into an interactive lesson. Any subject, any language.
-license: Proprietary. Copyright (c) 2026 Stefan951-alt. All rights reserved. See LICENSE.
+license: PolyForm Strict 1.0.0. Copyright (c) 2026 Stefan951-alt. Noncommercial use only, no copying, changes or redistribution. See LICENSE.
 ---
 
 # Professor an der Tafel

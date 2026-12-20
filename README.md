@@ -98,7 +98,7 @@ Das Format steht in [`lecture-format.md`](plugins/professor-tafel/skills/profess
 
 ## Lizenz
 
-Copyright (c) 2026 Stefan951-alt. Alle Rechte vorbehalten. Kopieren, Verändern, Weitergeben und gewerbliche Nutzung nur mit schriftlicher Zustimmung, siehe [LICENSE](LICENSE).
+Copyright (c) 2026 Stefan951-alt. [PolyForm Strict 1.0.0](LICENSE): Jeder darf Professor an der Tafel ansehen und nicht gewerblich nutzen. Kopieren, Weitergeben, Verändern und Verkaufen sind verboten, gewerbliche Nutzung (auch durch Firmen) nur mit schriftlicher Erlaubnis. Selbst erstellte Vorlesungsseiten darfst du unverändert und nicht gewerblich teilen.
 
 ---
 
@@ -200,4 +200,4 @@ The format is described in [`lecture-format.md`](plugins/professor-tafel/skills/
 
 ## License
 
-Copyright (c) 2026 Stefan951-alt. All rights reserved. Copying, modifying, redistributing or commercial use only with written permission, see [LICENSE](LICENSE).
+Copyright (c) 2026 Stefan951-alt. [PolyForm Strict 1.0.0](LICENSE): anyone may view and use Professor an der Tafel for noncommercial purposes. Copying, redistributing, modifying and selling are not allowed; commercial use (including by companies) only with written permission. Lecture pages you build may be shared unchanged for noncommercial purposes.

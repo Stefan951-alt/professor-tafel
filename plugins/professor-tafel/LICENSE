@@ -1,41 +1,77 @@
-Copyright (c) 2026 Stefan951-alt. All rights reserved.
+Required Notice: Copyright (c) 2026 Stefan951-alt (https://github.com/Stefan951-alt)
 
-This software, including its source code, the player, the lecture engine,
-the drawings of the professor and the Professorin, the texts, prompts,
-example lectures and documentation (together "the Software"), is the
-exclusive property of Stefan951-alt and is protected by copyright law.
+# PolyForm Strict License 1.0.0
 
-No licence is granted. Without prior written permission from Stefan951-alt
-you may not copy, modify, adapt, translate, distribute, publish, sublicense,
-sell, rent, host or otherwise make the Software or any part of it available
-to others, create derivative works from it, or use it for any commercial
-purpose. Reverse engineering or extracting the lecture engine from pages
-built with the Software is not permitted, except where the law expressly
-allows it.
+<https://polyformproject.org/licenses/strict/1.0.0>
 
-A lecture page that the Software built for you may be viewed and used for
-your own personal, non-commercial learning.
+## Acceptance
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
 
-For permission or licensing enquiries, contact Stefan951-alt via
-https://github.com/Stefan951-alt.
+## Copyright License
+
+The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose, other than distributing the software or making changes or new works based on the software.
+
+## Patent License
+
+The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
+
+**You** refers to the individual or entity agreeing to these terms.
+
+**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the software under these terms.
+
+**Use** means anything you do with the software requiring one of your licenses.
 
 ---
 
-Urheberrecht (c) 2026 Stefan951-alt. Alle Rechte vorbehalten.
+## Additional Permission
 
-Diese Software einschließlich Quellcode, Player, Vorlesungs-Engine,
-Zeichnungen von Professor und Professorin, Texten, Prompts,
-Beispielvorlesungen und Dokumentation ist ausschließliches Eigentum von
-Stefan951-alt und urheberrechtlich geschützt. Es wird keine Lizenz erteilt.
-Ohne vorherige schriftliche Zustimmung von Stefan951-alt ist es untersagt,
-die Software oder Teile davon zu vervielfältigen, zu verändern, zu
-bearbeiten, zu übersetzen, zu verbreiten, zu veröffentlichen, zu
-unterlizenzieren, zu verkaufen, zu vermieten, zu hosten oder anderen
-zugänglich zu machen, abgeleitete Werke zu erstellen oder sie gewerblich zu
-nutzen. Eine mit der Software für dich erstellte Vorlesungsseite darfst du
-für dein eigenes, nicht gewerbliches Lernen ansehen und nutzen. Bei
-Abweichungen gilt die englische Fassung.
+In addition to the license above, the licensor allows you to share lecture pages that the software built for you, without changes and for noncommercial purposes only, so that others can watch them. This does not allow you to take the player, the lecture engine or the drawings out of a lecture page, or to use them on their own.
+
+For commercial use, licensing or any other permission, contact Stefan951-alt via https://github.com/Stefan951-alt.
+
+---
+
+## Kurzfassung auf Deutsch (nicht verbindlich, es gilt der englische Text oben)
+
+- Jeder darf Professor an der Tafel ansehen und für nicht gewerbliche Zwecke nutzen: zum Lernen, für Hobby, Schule, Universität und gemeinnützige Einrichtungen.
+- Niemand darf die Software kopieren und weitergeben, verändern, darauf aufbauen oder sie verkaufen. Gewerbliche Nutzung, auch durch Firmen und Konzerne, ist ohne schriftliche Erlaubnis von Stefan951-alt verboten.
+- Mit der Software erstellte Vorlesungsseiten darfst du unverändert und nicht gewerblich mit anderen teilen.

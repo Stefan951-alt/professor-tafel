@@ -28,4 +28,4 @@ In Claude, what the student says or types goes to Claude together with the board
 
 Macht aus Skripten, Folien, Notizen oder einem Thema eine interaktive Video-Vorlesung mit einem Professor oder einer Professorin an der Kreidetafel. Man kann jederzeit mit der Leertaste oder dem gelben Knopf unterbrechen und reden wie mit einem Online-Tutor. Funktioniert mit jeder KI: als Plugin in Claude, als Skill in anderen KIs oder über den Player mit einem Prompt zum Kopieren.
 
-Copyright (c) 2026 Stefan951-alt. All rights reserved. See LICENSE.
+Copyright (c) 2026 Stefan951-alt. Licensed under PolyForm Strict 1.0.0 (noncommercial use only, no copying, changes or redistribution). See LICENSE.
