@@ -1,0 +1,733 @@
+{
+ "title": "Kombinatorik mit dem Professor",
+ "course": "Grundlagen der Wahrscheinlichkeitsrechnung",
+ "language": "de",
+ "summary": "Grundbegriffe: Permutation (Reihenfolge zählt, abc hat 3!=6 Anordnungen), Kombination (Reihenfolge egal). Ziehe r aus n: mit Wiederholung & Reihenfolge wichtig n^r (Variation mit Wdh.); ohne Wiederholung & Reihenfolge wichtig n!/(n-r)! (Variation ohne Wdh.); ohne Wiederholung & Reihenfolge egal (n über r)=n!/((n-r)!r!), Herleitung |M|·r!=n!/(n-r)!; mit Wiederholung & Reihenfolge egal (n+r-1 über r), Sterne-und-Striche-Idee. Fakultät n!=(n-1)!n, 0!=1. Vollständige Induktion (Anfang, Schritt), Bernoulli-Ungleichung (1+x)^n>=1+nx für x>=-1. Pascalsches Dreieck, (n über k-1)+(n über k)=(n+1 über k). Binomischer Lehrsatz (x+y)^n=Summe (n über k)x^k y^(n-k), kombinatorisch per Positionstrick. Laplace P(A)=|A|/|Omega|. Beispiele der Vorlesung: Papyrus Rhind 7+...+7^5, Bhaskara 10!, Eisdiele 20 Kinder 4 Sorten (Bedienung 4^20, Lager (23 über 3)=1771), Tanzkurs 5 Männer 8 Frauen, P(Romeo mit Julia)=1/8, Pascal/Fermat: unterbrochenes Spiel beim Stand 5:3, faire Teilung 7:1.",
+ "chapters": [
+  {
+   "title": "Was ist Kombinatorik?",
+   "steps": [
+    [
+     {
+      "heading": "Kombinatorik = geschickt abzählen",
+      "say": "Hallo und willkommen zur Kombinatorik! Du kannst mich jederzeit unterbrechen: Drück die Leertaste oder den gelben Knopf und sag einfach, was dir unklar ist. Kombinatorik heißt: Wir zählen Möglichkeiten, ohne sie alle hinschreiben zu müssen. Das brauchen wir später für die Laplace-Wahrscheinlichkeit."
+     }
+    ],
+    [
+     {
+      "write": "Papyrus Rhind (ca. 1650 v. Chr.):",
+      "say": "Schon die alten Ägypter haben so etwas gemacht. Im Papyrus Rhind steht diese Aufgabe."
+     }
+    ],
+    [
+     {
+      "write": "7 Häuser · je 7 Katzen · je 7 Mäuse · je 7 Ähren · je 7 g Mehl",
+      "say": "Sieben Häuser, in jedem sieben Katzen, jede fängt sieben Mäuse, jede Maus hätte sieben Ähren gefressen, jede Ähre gibt sieben Gramm Mehl. Wie viel ist das alles zusammen?"
+     }
+    ],
+    [
+     {
+      "math": "7+7^2+7^3+7^4+7^5",
+      "id": "m1",
+      "say": "Häuser sind es sieben. Katzen sieben mal sieben, also sieben hoch zwei. Mäuse sieben hoch drei, und so weiter."
+     },
+     {
+      "point": "m1",
+      "say": "Das ist schon das wichtigste Werkzeug: Bei jeder neuen Stufe multipliziert sich die Anzahl."
+     }
+    ],
+    [
+     {
+      "quiz": "Rechne aus: 7 + 7² + 7³ + 7⁴ + 7⁵ = ?",
+      "answer": 19607,
+      "hint": "Rechne die Potenzen einzeln: 7, 49, 343, 2401, 16807, und addiere sie.",
+      "solution": [
+       {
+        "math": "=7+49+343+2401+16807=19607",
+        "color": "yellow",
+        "say": "Genau, neunzehntausendsechshundertsieben. Das ist die Multiplikationsregel in Aktion."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Permutation & Kombination",
+   "steps": [
+    [
+     {
+      "heading": "Permutation vs. Kombination",
+      "say": "Jetzt die zwei Grundbegriffe: Permutation und Kombination."
+     }
+    ],
+    [
+     {
+      "write": "Permutation: Anordnung, Reihenfolge zählt",
+      "say": "Eine Permutation ist eine Anordnung, bei der die Reihenfolge zählt."
+     }
+    ],
+    [
+     {
+      "math": "abc,\\ acb,\\ bac,\\ bca,\\ cab,\\ cba",
+      "say": "Wie viele Arten gibt es, a, b und c anzuordnen? Ich schreibe sie alle auf. Das sind sechs."
+     }
+    ],
+    [
+     {
+      "math": "3\\cdot2\\cdot1=3!=6",
+      "id": "m2",
+      "color": "yellow",
+      "say": "Warum sechs? Für den ersten Platz habe ich drei Buchstaben zur Wahl, für den zweiten nur noch zwei, für den letzten einen. Drei mal zwei mal eins, das schreiben wir als drei Fakultät."
+     },
+     {
+      "point": "m2",
+      "say": "Merk dir das Muster: Plätze nacheinander füllen und die Möglichkeiten multiplizieren."
+     }
+    ],
+    [
+     {
+      "write": "Kombination: Reihenfolge egal"
+     },
+     {
+      "math": "\\{a,b,c\\}\\ \\to\\ 1\\ \\text{Art}",
+      "say": "Bei einer Kombination ist die Reihenfolge egal. a b c und c b a sind dann dasselbe, also gibt es nur eine Art."
+     }
+    ],
+    [
+     {
+      "quiz": "Bhaskara (12. Jh.): Der Gott Sambhu hält 10 verschiedene Attribute in 10 Händen. Wie viele Anordnungen gibt es?",
+      "answer": 3628800,
+      "hint": "Erste Hand: 10 Möglichkeiten, zweite Hand: 9, dritte: 8 … Das ist 10! (du kannst auch 10! eintippen).",
+      "solution": [
+       {
+        "math": "10!=3\\,628\\,800",
+        "color": "yellow",
+        "say": "Richtig! Zehn Fakultät, also über dreieinhalb Millionen Anordnungen."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Die zwei Fragen",
+   "steps": [
+    [
+     {
+      "heading": "Die zwei Fragen bei jeder Aufgabe",
+      "say": "Bei jeder Kombinatorik-Aufgabe stellst du dir genau zwei Fragen."
+     }
+    ],
+    [
+     {
+      "write": "① Ist die Reihenfolge wichtig?",
+      "say": "Erstens: Ist die Reihenfolge wichtig?"
+     }
+    ],
+    [
+     {
+      "write": "② Darf ein Element mehrfach vorkommen? (zurücklegen)",
+      "say": "Zweitens: Darf ein Element mehrfach vorkommen, wird also zurückgelegt?"
+     }
+    ],
+    [
+     {
+      "math": "\\begin{array}{c|c|c} & \\text{mit Wdh.} & \\text{ohne Wdh.}\\\\ \\hline \\text{Reihenf. wichtig} & ? & ?\\\\ \\text{Reihenf. egal} & ? & ?\\end{array}",
+      "id": "tab",
+      "say": "Daraus ergeben sich vier Fälle, eine Tabelle mit vier Feldern. Die füllen wir jetzt gemeinsam, Feld für Feld."
+     },
+     {
+      "point": "tab",
+      "say": "Jede Aufgabe landet in genau einem dieser vier Felder."
+     }
+    ],
+    [
+     {
+      "write": "Wir ziehen immer r Elemente aus n Elementen.",
+      "color": "pink",
+      "say": "Und die Bezeichnung: Wir ziehen immer r Stück aus n verschiedenen Elementen. n ist der Vorrat, r ist die Anzahl der Züge."
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Mit Wiederholung, Reihenfolge wichtig",
+   "steps": [
+    [
+     {
+      "heading": "Fall 1: Reihenfolge wichtig, mit Zurücklegen",
+      "say": "Fall eins: Die Reihenfolge ist wichtig und wir legen zurück."
+     }
+    ],
+    [
+     {
+      "write": "Beispiel: n = 4 (a, b, c, d), r = 2",
+      "say": "Beispiel: Ich habe vier Buchstaben, a b c d, und ziehe zweimal mit Zurücklegen."
+     }
+    ],
+    [
+     {
+      "math": "aa,ab,ac,ad,\\ ba,bb,bc,bd,\\ ca,cb,cc,cd,\\ da,db,dc,dd",
+      "say": "Das sind alle Möglichkeiten. Zähl mit: sechzehn."
+     }
+    ],
+    [
+     {
+      "math": "n^r",
+      "id": "f",
+      "color": "yellow",
+      "say": "Für jede der r Positionen habe ich wieder alle n Möglichkeiten, weil ich zurücklege. Also n mal n mal n, r-mal. Das ist n hoch r. Hier vier hoch zwei gleich sechzehn."
+     },
+     {
+      "point": "f",
+      "say": "Das ist die erste Formel. In vielen Büchern heißt das auch Variation mit Wiederholung. Nicht verwirren lassen, es ist dasselbe."
+     }
+    ],
+    [
+     {
+      "write": "Beweis per Induktion: $n^r\\cdot n=n^{r+1}$",
+      "say": "Beweisen kann man das per Induktion: Jede der n hoch r Möglichkeiten kombiniert man mit n Möglichkeiten für den nächsten Zug."
+     }
+    ],
+    [
+     {
+      "quiz": "Ein Handy-PIN hat 4 Ziffern (0–9). Wie viele PINs gibt es?",
+      "answer": 10000,
+      "hint": "n = 10 Ziffern, r = 4 Stellen, Ziffern dürfen sich wiederholen: n hoch r.",
+      "solution": [
+       {
+        "math": "10^4=10\\,000",
+        "color": "yellow",
+        "say": "Genau, zehn hoch vier, also zehntausend PINs."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Ohne Wiederholung, Reihenfolge wichtig",
+   "steps": [
+    [
+     {
+      "heading": "Fall 2: Reihenfolge wichtig, ohne Zurücklegen",
+      "say": "Fall zwei: Die Reihenfolge ist wichtig, aber wir legen nicht zurück."
+     }
+    ],
+    [
+     {
+      "write": "n = 4, r = 2: kein aa, bb, cc, dd mehr",
+      "say": "Dann fallen a a, b b, c c und d d weg."
+     }
+    ],
+    [
+     {
+      "math": "ab,ac,ad,\\ ba,bc,bd,\\ ca,cb,cd,\\ da,db,dc",
+      "say": "Übrig bleiben zwölf."
+     }
+    ],
+    [
+     {
+      "math": "n\\cdot(n-1)\\cdots(n-r+1)",
+      "say": "Erster Platz: n Möglichkeiten. Zweiter Platz: eine weniger, n minus eins. Und so weiter, bis zum r-ten Platz: n minus r plus eins."
+     }
+    ],
+    [
+     {
+      "math": "=\\dfrac{n!}{(n-r)!}",
+      "id": "f",
+      "color": "yellow",
+      "say": "Kürzer schreibt man das als n Fakultät durch n minus r Fakultät. Hier: vier mal drei gleich zwölf."
+     },
+     {
+      "point": "f",
+      "say": "Das ist Formel zwei. Oft heißt sie auch Variation ohne Wiederholung."
+     }
+    ],
+    [
+     {
+      "math": "n!=n\\cdot(n-1)\\cdots1,\\quad 0!:=1",
+      "say": "Zur Erinnerung: n Fakultät ist das Produkt von n bis eins, und null Fakultät ist per Definition eins. Das braucht man, damit die Formel auch für r gleich n stimmt."
+     }
+    ],
+    [
+     {
+      "quiz": "8 Läuferinnen im Finale. Wie viele Möglichkeiten gibt es für Gold, Silber und Bronze?",
+      "answer": 336,
+      "hint": "Reihenfolge wichtig, niemand bekommt zwei Medaillen: 8 · 7 · 6.",
+      "solution": [
+       {
+        "math": "\\frac{8!}{5!}=8\\cdot7\\cdot6=336",
+        "color": "yellow",
+        "say": "Super, dreihundertsechsunddreißig."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Ohne Wiederholung, Reihenfolge egal",
+   "steps": [
+    [
+     {
+      "heading": "Fall 3: Reihenfolge egal, ohne Zurücklegen",
+      "say": "Fall drei: Die Reihenfolge ist egal, und wir legen nicht zurück."
+     }
+    ],
+    [
+     {
+      "math": "ab,ac,ad,bc,bd,cd",
+      "say": "a b und b a sind jetzt dasselbe. Übrig bleiben sechs."
+     }
+    ],
+    [
+     {
+      "write": "Trick: jede Gruppe kann man auf r! Arten anordnen",
+      "say": "Der Trick: Jede Gruppe aus r Elementen kann ich auf r Fakultät Arten anordnen. Damit komme ich zurück zum Fall mit Reihenfolge."
+     }
+    ],
+    [
+     {
+      "math": "|M|\\cdot r!=\\dfrac{n!}{(n-r)!}",
+      "say": "Also: Anzahl der Gruppen mal r Fakultät ist gleich der Anzahl mit Reihenfolge."
+     }
+    ],
+    [
+     {
+      "math": "|M|=\\dfrac{n!}{(n-r)!\\,r!}=\\binom{n}{r}",
+      "id": "f",
+      "color": "yellow",
+      "say": "Wir dividieren durch r Fakultät und bekommen den Binomialkoeffizienten, n über r."
+     },
+     {
+      "point": "f",
+      "say": "Formel drei: n über r. Für unser Beispiel vier über zwei gleich sechs."
+     }
+    ],
+    [
+     {
+      "quiz": "Lotto „6 aus 45“: Wie viele verschiedene Tipps gibt es?",
+      "answer": 8145060,
+      "hint": "Reihenfolge egal, keine Zahl doppelt: 45 über 6 = (45·44·43·42·41·40) / 6!",
+      "solution": [
+       {
+        "math": "\\binom{45}{6}=8\\,145\\,060",
+        "color": "yellow",
+        "say": "Richtig, über acht Millionen. Deshalb gewinnt man so selten."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Mit Wiederholung, Reihenfolge egal",
+   "steps": [
+    [
+     {
+      "heading": "Fall 4: Reihenfolge egal, mit Zurücklegen",
+      "say": "Fall vier: Die Reihenfolge ist egal, und wir legen zurück."
+     }
+    ],
+    [
+     {
+      "math": "aa,ab,ac,ad,bb,bc,bd,cc,cd,dd",
+      "say": "Zu den sechs von vorhin kommen a a, b b, c c und d d dazu. Das macht zehn."
+     }
+    ],
+    [
+     {
+      "math": "\\binom{n+r-1}{r}",
+      "id": "f",
+      "color": "yellow",
+      "say": "Die Formel: n plus r minus eins, über r."
+     },
+     {
+      "point": "f",
+      "say": "Das ist die schwierigste der vier Formeln. Schau sie dir gut an."
+     }
+    ],
+    [
+     {
+      "write": "Idee: r Sterne ★ und n−1 Trennstriche |",
+      "say": "Warum? Stell dir vor, du hast r Sterne für die Züge und n minus eins Trennstriche zwischen den Sorten."
+     }
+    ],
+    [
+     {
+      "math": "\\star\\star\\,\\big|\\,\\big|\\,\\star\\,\\big|\\quad\\Rightarrow\\ a,a,c",
+      "say": "Zum Beispiel mit vier Sorten und drei Zügen: zwei Sterne, Strich, Strich, Stern, Strich. Das heißt zweimal a, kein b, einmal c, kein d."
+     }
+    ],
+    [
+     {
+      "write": "→ n+r−1 Plätze, davon die r Sterne wählen",
+      "say": "Insgesamt gibt es n plus r minus eins Plätze, und du wählst, welche r davon Sterne sind."
+     },
+     {
+      "point": "f",
+      "say": "Genau das ist n plus r minus eins über r."
+     }
+    ],
+    [
+     {
+      "quiz": "Eisbecher mit 3 Kugeln aus 5 Sorten (Sorte doppelt erlaubt, Reihenfolge egal). Wie viele Becher?",
+      "answer": 35,
+      "hint": "n = 5, r = 3: (5+3−1) über 3 = 7 über 3.",
+      "solution": [
+       {
+        "math": "\\binom{7}{3}=35",
+        "color": "yellow",
+        "say": "Perfekt, fünfunddreißig verschiedene Becher."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Die Tabelle",
+   "steps": [
+    [
+     {
+      "heading": "Die Tabelle: auswendig können!",
+      "say": "Jetzt die wichtigste Tafel für jede Prüfung."
+     }
+    ],
+    [
+     {
+      "math": "\\begin{array}{c|c|c} & \\text{mit Wdh.} & \\text{ohne Wdh. }(r\\le n)\\\\ \\hline \\text{Reihenf. wichtig} & n^r & \\dfrac{n!}{(n-r)!}\\\\[8pt] \\text{Reihenf. egal} & \\dbinom{n+r-1}{r} & \\dbinom{n}{r}\\end{array}",
+      "id": "tab",
+      "say": "Hier ist die fertige Tabelle von vorhin."
+     }
+    ],
+    [
+     {
+      "point": "tab",
+      "say": "Oben links: mit Wiederholung und Reihenfolge, n hoch r. Oben rechts: ohne Wiederholung, n Fakultät durch n minus r Fakultät. Unten rechts: n über r. Unten links: n plus r minus eins über r."
+     }
+    ],
+    [
+     {
+      "math": "\\binom{n}{r}=\\dfrac{n\\cdot(n-1)\\cdots(n-r+1)}{r!}",
+      "color": "yellow",
+      "say": "Und so rechnest du n über r am schnellsten: oben r Faktoren absteigend ab n, unten r Fakultät."
+     }
+    ],
+    [
+     {
+      "quiz": "Aus 10 Leuten wird ein 3er-Komitee gewählt (ohne Rollen). Wie viele Möglichkeiten?",
+      "answer": 120,
+      "hint": "Reihenfolge egal (keine Rollen), niemand doppelt: 10 über 3.",
+      "solution": [
+       {
+        "math": "\\binom{10}{3}=\\frac{10\\cdot9\\cdot8}{6}=120",
+        "color": "yellow",
+        "say": "Genau, hundertzwanzig."
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "quiz": "Und wenn es Rollen gibt (Vorsitz, Stellvertretung, Kassa)?",
+      "answer": 720,
+      "hint": "Jetzt ist die Reihenfolge wichtig: 10 · 9 · 8.",
+      "solution": [
+       {
+        "math": "10\\cdot9\\cdot8=720",
+        "color": "yellow",
+        "say": "Richtig. Mit Rollen sechsmal so viele, weil drei Fakultät gleich sechs ist."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Pascal & binomischer Lehrsatz",
+   "steps": [
+    [
+     {
+      "heading": "Pascalsches Dreieck & binomischer Lehrsatz",
+      "say": "Ein kurzer Einschub: das Pascalsche Dreieck."
+     }
+    ],
+    [
+     {
+      "math": "\\begin{array}{c}1\\\\1\\quad1\\\\1\\quad2\\quad1\\\\1\\quad3\\quad3\\quad1\\\\1\\quad4\\quad6\\quad4\\quad1\\end{array}",
+      "id": "pd",
+      "say": "In Zeile n, an Position k, steht genau n über k. Man zählt beide ab null."
+     }
+    ],
+    [
+     {
+      "math": "\\binom{n}{k-1}+\\binom{n}{k}=\\binom{n+1}{k}",
+      "color": "yellow",
+      "say": "Jede Zahl ist die Summe der zwei Zahlen darüber."
+     },
+     {
+      "point": "pd",
+      "say": "Zum Beispiel: drei plus drei gibt die sechs in der Zeile darunter."
+     }
+    ],
+    [
+     {
+      "math": "(x+y)^n=\\sum_{k=0}^{n}\\binom{n}{k}x^k y^{n-k}",
+      "color": "yellow",
+      "say": "Der binomische Lehrsatz: x plus y hoch n ist die Summe über k von n über k mal x hoch k mal y hoch n minus k."
+     }
+    ],
+    [
+     {
+      "math": "(x+y)^4:\\ xxyy,\\,xyxy,\\,xyyx,\\,yyxx,\\,yxyx,\\,yxxy",
+      "say": "Warum Binomialkoeffizienten? Multipliziere x plus y hoch vier aus. Die Terme mit zwei x und zwei y sind diese sechs."
+     }
+    ],
+    [
+     {
+      "math": "\\Rightarrow\\ \\binom{4}{2}=6",
+      "id": "m2",
+      "say": "Ich muss nur wählen, an welchen zwei der vier Positionen das x steht. Zwei aus vier, Reihenfolge egal: vier über zwei gleich sechs."
+     },
+     {
+      "point": "m2",
+      "say": "Das ist der Positionstrick."
+     }
+    ],
+    [
+     {
+      "quiz": "Welcher Koeffizient steht vor x²y³ in (x+y)⁵?",
+      "answer": 10,
+      "hint": "Wähle die 2 Positionen für x aus 5: 5 über 2.",
+      "solution": [
+       {
+        "math": "\\binom{5}{2}=10",
+        "color": "yellow",
+        "say": "Richtig, zehn."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Vollständige Induktion",
+   "steps": [
+    [
+     {
+      "heading": "Vollständige Induktion",
+      "say": "Viele Formeln beweist man mit vollständiger Induktion. So geht das."
+     }
+    ],
+    [
+     {
+      "write": "① Induktionsanfang: A(N₀) zeigen",
+      "say": "Schritt eins, der Induktionsanfang: Ich zeige die Aussage für den kleinsten Fall."
+     }
+    ],
+    [
+     {
+      "write": "② Induktionsschritt: A(n) ⇒ A(n+1)",
+      "say": "Schritt zwei: Ich nehme an, die Aussage gilt für n, und zeige, dass sie dann auch für n plus eins gilt. Dann fallen alle Dominosteine."
+     }
+    ],
+    [
+     {
+      "math": "\\text{Bernoulli: }(1+x)^n\\ge1+nx,\\quad x\\ge-1",
+      "color": "pink",
+      "say": "Ein klassisches Beispiel: die Bernoulli-Ungleichung."
+     }
+    ],
+    [
+     {
+      "math": "n=0:\\ (1+x)^0=1\\ \\ge\\ 1+0\\cdot x",
+      "say": "Anfang: Für n gleich null steht links eins und rechts eins. Passt."
+     }
+    ],
+    [
+     {
+      "math": "(1+x)^{n+1}=(1+x)^n(1+x)\\ \\ge\\ (1+nx)(1+x)",
+      "id": "s",
+      "say": "Schritt: Ich zerlege die Potenz und benutze die Annahme. Das darf ich nur, weil eins plus x nicht negativ ist."
+     },
+     {
+      "point": "s",
+      "say": "Diese Stelle wird gern gefragt: Warum braucht man x größer gleich minus eins? Genau hier."
+     }
+    ],
+    [
+     {
+      "math": "=1+(n+1)x+nx^2\\ \\ge\\ 1+(n+1)x\\ \\checkmark",
+      "color": "yellow",
+      "say": "Ausmultipliziert gibt das eins plus n plus eins mal x plus n x Quadrat. n x Quadrat ist nie negativ, also lassen wir es weg. Fertig!"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Laplace",
+   "steps": [
+    [
+     {
+      "heading": "Laplace-Wahrscheinlichkeit",
+      "say": "Und jetzt der Grund, warum wir das alles lernen."
+     }
+    ],
+    [
+     {
+      "math": "P(A)=\\dfrac{|A|}{|\\Omega|}=\\dfrac{\\text{günstige}}{\\text{mögliche}}",
+      "id": "f",
+      "color": "yellow",
+      "say": "Wenn alle Ergebnisse gleich wahrscheinlich sind, ist die Wahrscheinlichkeit günstige durch mögliche Fälle."
+     }
+    ],
+    [
+     {
+      "write": "Nur bei endlich vielen, gleich wahrscheinlichen Ergebnissen!",
+      "color": "pink",
+      "say": "Aber nur, wenn es endlich viele Ergebnisse gibt und alle gleich wahrscheinlich sind."
+     },
+     {
+      "point": "f",
+      "say": "Und die Kombinatorik liefert uns genau diese beiden Anzahlen."
+     }
+    ],
+    [
+     {
+      "write": "Eisdiele: 20 Kinder, 4 Sorten, je 1 Kugel",
+      "say": "Ein Beispiel: Zwanzig Kinder stehen an der Eisdiele. Jedes bekommt eine Kugel, und es gibt vier Sorten."
+     }
+    ],
+    [
+     {
+      "write": "Bedienung: wer bekommt was → Reihenfolge wichtig",
+      "say": "Für die Bedienung zählt, welches Kind welche Sorte bekommt. Jedes Kind wählt eine von vier."
+     }
+    ],
+    [
+     {
+      "quiz": "Wie viele Möglichkeiten aus Sicht der Bedienung? (Potenz reicht, z.B. 2^10)",
+      "answer": 1099511627776,
+      "hint": "Jedes der 20 Kinder wählt eine von 4 Sorten: n = 4, r = 20, mit Wiederholung, Reihenfolge wichtig.",
+      "solution": [
+       {
+        "math": "4^{20}\\approx1{,}1\\cdot10^{12}",
+        "color": "yellow",
+        "say": "Richtig, vier hoch zwanzig. Das ist über eine Billion."
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "write": "Lager: nur Kugeln je Sorte zählen → Reihenfolge egal",
+      "say": "Fürs Lager zählt nur, wie viele Kugeln von jeder Sorte weggehen. Das ist Kombination mit Wiederholung."
+     }
+    ],
+    [
+     {
+      "quiz": "Wie viele Möglichkeiten aus Sicht des Lagers?",
+      "answer": 1771,
+      "hint": "n = 4 Sorten, r = 20 Kugeln: (4+20−1) über 20 = 23 über 20 = 23 über 3.",
+      "solution": [
+       {
+        "math": "\\binom{23}{20}=\\binom{23}{3}=1771",
+        "color": "yellow",
+        "say": "Perfekt, nur tausendsiebenhunderteinundsiebzig."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Romeo & Julia",
+   "steps": [
+    [
+     {
+      "heading": "Beispiel: Romeo & Julia im Tanzkurs",
+      "say": "Noch ein Beispiel zur Laplace-Wahrscheinlichkeit."
+     }
+    ],
+    [
+     {
+      "write": "5 Männer, 8 Frauen → zufällig 5 Paare",
+      "say": "Im Tanzkurs sind fünf Männer und acht Frauen. Zufällig werden fünf Paare gebildet. Wie wahrscheinlich tanzen Romeo und Julia zusammen?"
+     }
+    ],
+    [
+     {
+      "math": "|\\Omega|=8\\cdot7\\cdot6\\cdot5\\cdot4=6720",
+      "say": "Mögliche Fälle: Der erste Mann bekommt eine von acht Frauen, der zweite eine von sieben, und so weiter. Sechstausendsiebenhundertzwanzig."
+     }
+    ],
+    [
+     {
+      "math": "|A|:\\ \\text{Romeo–Julia fix}\\ \\Rightarrow\\ 7\\cdot6\\cdot5\\cdot4=840",
+      "say": "Günstige Fälle: Romeo tanzt mit Julia. Die übrigen vier Männer verteilen sich auf sieben Frauen. Achthundertvierzig."
+     }
+    ],
+    [
+     {
+      "quiz": "Wie groß ist P(Romeo tanzt mit Julia)? (Bruch erlaubt, z.B. 1/2)",
+      "answer": 0.125,
+      "hint": "Günstige durch mögliche: 840 / 6720.",
+      "solution": [
+       {
+        "math": "P=\\frac{840}{6720}=\\frac18",
+        "color": "yellow",
+        "say": "Genau, ein Achtel. Schneller Weg: Romeos Partnerin ist einfach eine zufällige von acht Frauen."
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Bonus: das unterbrochene Spiel",
+   "steps": [
+    [
+     {
+      "heading": "Bonus: das unterbrochene Spiel",
+      "say": "Zum Schluss ein historisches Problem, das Pascal und Fermat gelöst haben."
+     }
+    ],
+    [
+     {
+      "write": "Wer zuerst 6 Runden gewinnt, bekommt den Preis.",
+      "say": "Ein faires Spiel: Wer zuerst sechs Runden gewinnt, bekommt den Preis."
+     }
+    ],
+    [
+     {
+      "write": "Abbruch beim Stand 5 : 3 → A braucht 1 Sieg, B braucht 3",
+      "say": "Beim Stand fünf zu drei wird abgebrochen. A braucht nur noch einen Sieg, B braucht drei. Wie teilt man fair?"
+     }
+    ],
+    [
+     {
+      "math": "P(B\\text{ gewinnt})=\\left(\\tfrac12\\right)^3=\\tfrac18",
+      "say": "B gewinnt nur, wenn sie die nächsten drei Runden alle gewinnt. Ein halb hoch drei, also ein Achtel."
+     }
+    ],
+    [
+     {
+      "quiz": "Welchen Anteil des Preises bekommt A? (Bruch)",
+      "answer": 0.875,
+      "hint": "A bekommt alles, was nicht B ist: 1 − 1/8.",
+      "solution": [
+       {
+        "math": "A:B=7:1",
+        "color": "yellow",
+        "say": "Genau, sieben zu eins. Damit hast du die Grundlagen der Kombinatorik komplett durch. Stark!"
+       }
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

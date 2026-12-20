@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<!-- Professor an der Tafel. Copyright (c) 2026 Stefan951-alt. All rights reserved. Copying, modifying or reusing this page or its engine without written permission is not allowed. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professor an der Tafel</title>
+<meta name="claude:search" content="Professor an der Tafel: ein gezeichneter Professor hält eine Video-Vorlesung an der Kreidetafel, die jede KI schreiben kann (ChatGPT, Gemini, Claude …). Prompt kopieren, Antwort einfügen, Vorlesung starten, und den Professor jederzeit unterbrechen und fragen.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#22160e;--ink:#f6efe4;--mut:#cbb9a3;--chalk:#f4f1e8;--yel:#ffd84d;--pink:#ff9fb8;--wood:#7a5230;--line:#4a3322;--panel:#2f2016;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1440px;margin:0 auto;padding:12px 16px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+h1{margin:0;font:700 clamp(26px,3.4vw,40px)/1.05 Kalam,cursive;color:var(--chalk)}
+#prog{color:var(--mut);font-size:14px}
+.lay{max-width:1440px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media(max-width:1080px){.lay{grid-template-columns:minmax(0,1fr)}}
+#pwrap{position:relative}
+#player{position:relative;width:min(100%,calc((100vh - 140px)*1.6));margin:0 auto;aspect-ratio:16/10;background:#0c0806;border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#world{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1);background:linear-gradient(#3a281b 0 84%,#5b3e27 84%)}
+#board{position:absolute;left:2%;top:3%;width:80%;height:76%;background:radial-gradient(120% 90% at 30% 20%,#2d4a3b,#22382d 60%,#1b2d24);border:clamp(6px,1vw,12px) solid var(--wood);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.35);container-type:size}
+#board::after{content:"";position:absolute;left:-1%;right:-1%;bottom:-4.5%;height:3%;background:#5e3e22;border-radius:3px}
+#bin{height:100%;padding:3.5cqh 3cqw;display:flex;flex-direction:column;align-items:flex-start;gap:1.6cqh;font:400 4.6cqh/1.25 Kalam,cursive;color:var(--chalk);overflow:hidden}
+.bi{max-width:100%}
+.ink{display:inline-block;white-space:nowrap;text-shadow:0 0 1px rgba(255,255,255,.5);transition:color .3s,text-shadow .3s}
+.ink .katex{font-size:1.08em}
+.bi.h .ink{font-weight:700;font-size:1.18em;border-bottom:2px solid rgba(244,241,232,.55);padding-bottom:.1em}
+.bi.y .ink{color:#ffe066}
+.bi.p .ink{color:var(--pink)}
+.bi.t .ink{color:#a8dcff}
+.bi.hl .ink{color:#fff3a6;text-shadow:0 0 14px rgba(255,216,77,.9)}
+.bi.hl{outline:2px dashed rgba(255,216,77,.7);outline-offset:6px;border-radius:6px}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#cc{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;width:min(92%,880px);text-align:center;pointer-events:none;transition:bottom .3s;z-index:2}
+#cc span{background:rgba(0,0,0,.78);color:#fff;font-size:clamp(14px,1.6vw,19px);line-height:1.6;padding:.18em .55em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px}
+#cc.you span{color:var(--yel)}
+#player.idle #cc{bottom:18px}
+#hud{position:absolute;left:0;right:0;bottom:0;padding:28px 8px 4px;background:linear-gradient(transparent,rgba(0,0,0,.82));transition:opacity .3s;z-index:6}
+#player.idle #hud{opacity:0;pointer-events:none}
+#player.idle{cursor:none}
+#tl{display:flex;gap:3px;height:18px;align-items:center;cursor:pointer;padding:0 6px}
+#tl i{position:relative;flex:1 1 0;height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:height .15s}
+#tl:hover i{height:8px}
+#tl i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--yel);border-radius:2px}
+.bar{display:flex;align-items:center;gap:2px}
+.bar button{background:transparent;border:0;color:#fff;min-width:44px;min-height:44px;padding:6px 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 15px Figtree,sans-serif;cursor:pointer;flex:none}
+.bar button:hover{background:rgba(255,255,255,.14)}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+#time{color:#fff;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 6px;flex:none}
+#chap{color:#ddd;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;padding:0 4px}
+.bar button.talk{background:var(--yel);color:#22160e;padding:6px 14px}
+.bar button.talk:hover{background:#ffe27a}
+.bar button.talk.on,#mic2.on,button.b.on{background:var(--red);color:#fff;border-color:var(--red)}
+#menu{position:absolute;right:10px;bottom:78px;background:rgba(20,13,8,.97);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;width:min(270px,calc(100% - 20px));overflow:auto;overscroll-behavior:contain;z-index:7}
+#vnote{width:100%;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+#menu .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#menu label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:15px}
+#menu b{font-size:13px;color:var(--mut);font-weight:600;width:100%}
+#menu button{min-height:40px;min-width:52px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#3a281b;color:#fff;font:600 14px Figtree,sans-serif;cursor:pointer}
+#menu button[aria-pressed=true]{background:var(--yel);color:#22160e;border-color:var(--yel)}
+#menu input[type=checkbox]{width:20px;height:20px;accent-color:var(--yel)}
+select{font:15px Figtree,sans-serif;min-height:40px;border-radius:8px;background:#1d130c;color:#fff;border:1px solid var(--line);padding:4px 8px;width:100%}
+#big{position:absolute;z-index:5;border:0;cursor:pointer;display:flex;align-items:center;gap:10px;font:800 18px Figtree,sans-serif;color:#22160e;background:var(--yel);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#big.start{left:50%;top:44%;transform:translate(-50%,-50%);padding:18px 28px 18px 22px;border-radius:999px;font-size:clamp(17px,2vw,22px);white-space:nowrap}
+#big.cont{right:14px;bottom:86px;padding:10px 16px 10px 12px;border-radius:999px;font-size:16px}
+#big svg{width:30px;height:30px;fill:currentColor}
+#big.cont svg{width:22px;height:22px}
+#tcard{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.96);background:rgba(16,10,6,.92);border:2px solid var(--yel);border-radius:14px;padding:18px 28px;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;max-width:86%;z-index:3}
+#tcard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#tcard small{display:block;color:var(--mut);font-size:15px}
+#tcard b{display:block;font:700 clamp(24px,3.4vw,40px)/1.1 Kalam,cursive;color:var(--chalk);margin-top:4px}
+#quiz{margin:10px auto 0;max-width:900px;background:#2f2016;border:2px solid var(--yel);border-radius:14px;padding:12px 14px}
+#pwrap:fullscreen #quiz,#pwrap.ffs #quiz{position:absolute;left:14px;bottom:86px;width:min(460px,46%);margin:0;background:rgba(24,15,9,.95);z-index:5}
+#pwrap:fullscreen.q #cc,#pwrap.ffs.q #cc{top:12px;bottom:auto}
+#quiz h3{margin:0 0 2px;font-size:13px;color:var(--yel);font-weight:700}
+#quiz p{margin:0 0 10px;font-size:17px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap}
+.qrow input{flex:1 1 150px}
+.qrow+.qrow{margin-top:8px}
+input[type=text]{font:16px Figtree,sans-serif;min-height:46px;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#120c08;color:var(--ink)}
+button.b{font:600 15px Figtree,sans-serif;min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:#3a281b;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.b:hover{border-color:var(--mut)}
+button.pri{background:var(--yel);color:#22160e;border-color:var(--yel)}
+button.b svg{width:20px;height:20px;fill:currentColor}
+#fb{margin-top:8px;font-weight:600;min-height:1.3em;font-size:15px}
+#fb.no{color:#ffb4a8}#fb.ok{color:#a8f0a8}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#pwrap:fullscreen,#pwrap.ffs{background:#000;display:flex;align-items:center;justify-content:center}
+#pwrap.ffs{position:fixed;inset:0;z-index:50}
+#pwrap:fullscreen #player,#pwrap.ffs #player{width:min(100vw,100vh*1.6);border-radius:0}
+.scroll{overflow-x:auto}
+#chips{display:flex;gap:6px;margin:12px 0 0;padding-bottom:6px}
+#chips button{flex:none;font:600 14px Figtree,sans-serif;min-height:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:#3a281b;color:var(--ink);cursor:pointer}
+#chips button.cur{background:var(--yel);color:#22160e;border-color:var(--yel)}
+#chips button.done::after{content:" ✓";color:#9fe0a0}
+#chips button.cur.done::after{color:#2a6b2b}
+#tutor{background:var(--panel);border-radius:12px;display:flex;flex-direction:column;height:min(calc(100vh - 140px),760px);position:sticky;top:12px}
+@media(max-width:1080px){#tutor{height:auto;position:static}}
+.th{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.th svg{width:48px;height:48px;flex:none}
+.th h2{margin:0;font:700 24px/1.1 Kalam,cursive;color:var(--chalk)}
+#stat{font-size:13px;color:var(--mut)}
+#stat.live{color:#ffb4a8}
+#log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+@media(max-width:1080px){#log{max-height:360px}}
+.m{max-width:88%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.m.me{align-self:flex-end;background:#120c08;color:#fff;border-bottom-right-radius:4px}
+.m.pr{align-self:flex-start;background:#fffaf0;color:#1d1510;border-bottom-left-radius:4px}
+.m.live{opacity:.75;font-style:italic}
+.m.sys{align-self:center;max-width:100%;color:var(--mut);font-size:13px;text-align:center;padding:4px 8px}
+#sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+#sugg button{font:600 13px Figtree,sans-serif;min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#3a281b;color:var(--ink);cursor:pointer}
+#tf{display:flex;gap:8px;padding:10px 14px 8px;border-top:1px solid var(--line);align-items:center}
+#tf input{flex:1 1 auto}
+#mic2{width:52px;height:52px;border-radius:50%;background:var(--yel);color:#22160e;border:0;flex:none;display:grid;place-items:center;cursor:pointer}
+#mic2 svg{width:26px;height:26px}
+.keys{color:var(--mut);font-size:13px;padding:0 14px 12px;margin:0}
+[hidden]{display:none!important}
+@media(max-width:700px){#big.cont{bottom:70px}}
+@media(max-width:640px){
+ #player{aspect-ratio:3/4;width:100%}
+ #world{background:linear-gradient(#3a281b 0 80%,#5b3e27 80%)}
+ #board{left:3%;width:94%;top:2%;height:52%}
+ #bin{font-size:5.4cqh;padding:3cqh 3.5cqw}
+ #chap{display:none}
+ #snd{display:none!important}
+ .bar button{min-width:40px;padding:6px 5px}
+ .bar button.talk span{display:none}
+ #cc{bottom:70px}
+ #pwrap:fullscreen #player,#pwrap.ffs #player{width:min(100vw,100vh*.75)}
+}
+@media(pointer:coarse){.keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* player mode: load a lecture written by any AI */
+body.ldopen{overflow:hidden}
+#loader{position:fixed;inset:0;z-index:50;overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#33231a,#1b120c 70%);padding:28px 16px 56px}
+#loader[hidden]{display:none}
+.ld{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.ld h1{font-size:clamp(34px,5.4vw,52px)}
+.ld .lead{margin:0;color:var(--mut);font-size:17px;line-height:1.5}
+.lds{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.lds>li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px 58px;display:grid;gap:10px;counter-increment:s}
+.lds>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#22160e;font:800 16px/30px Figtree,sans-serif;text-align:center}
+.lds h2{margin:0;font:700 18px/1.3 Figtree,sans-serif;color:var(--ink)}
+.lds p,.ldex p{margin:0;color:var(--mut);font-size:15px}
+.ldrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ldex{display:grid;gap:8px}
+#ldText{width:100%;min-height:140px;resize:vertical;border-radius:10px;border:2px solid var(--line);background:#120c08;color:var(--ink);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px}
+#ldText:focus,#aiform input:focus,#aiform select:focus{outline:none;border-color:var(--yel)}
+#ldPrompt{margin:0;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#120c08;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut)}
+#ldMsg{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;padding:10px 12px;font-size:14px;color:#ffc9c9;background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.45)}
+#ldMsg[hidden]{display:none}
+label.b{font:600 15px Figtree,sans-serif;min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:#3a281b;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
+label.b:hover{border-color:var(--mut)}
+label.b:focus-within{outline:2px solid var(--yel);outline-offset:2px}
+.ldfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ldnote{margin:0;color:var(--mut);font-size:13.5px}
+.ldnote a,.ainote a,#aikeyl{color:var(--yel)}
+#loader.drag .lds>li:last-child{outline:3px dashed var(--yel);outline-offset:4px}
+#ldh{min-height:36px;font-size:14px;padding:4px 12px}
+#ldh[hidden]{display:none}
+/* your own AI for the tutor (pages outside Claude) */
+#aibar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 8px;font-size:13px;color:var(--mut)}
+#aibar[hidden]{display:none}
+#aibar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aibar button.b{min-height:36px;font-size:13px;padding:4px 10px;flex:none}
+#menu .mi{width:100%;text-align:left}
+#menu .mi[hidden]{display:none}
+#aidlg{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:0}
+#aidlg::backdrop{background:rgba(0,0,0,.62)}
+#aiform{display:grid;gap:12px;padding:18px}
+#aiform h3{margin:0;font:800 20px/1.2 Figtree,sans-serif}
+#aiform p{margin:0}
+#aiform label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+#aiform label[hidden],#aikeyl[hidden],#aioff[hidden]{display:none}
+#aiform label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:40px}
+#aiform input[type=checkbox]{width:20px;height:20px;accent-color:var(--yel)}
+#aiform input[type=password],#aiform input[type=url]{font:16px Figtree,sans-serif;min-height:46px;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#120c08;color:var(--ink)}
+#aiform input[type=text]{width:100%}
+.aisub{color:var(--mut);font-size:14px}
+.ainote{color:var(--mut);font-size:12.5px}
+.aimrow{display:flex;gap:8px;align-items:end}
+.aimrow label{flex:1}
+#aimsg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#aimsg:empty{display:none}
+#aimsg.err{color:#ffc9c9}
+#aimsg.ok{color:#d4f5d4}
+.airow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="loader" hidden>
+ <div class="ld">
+  <h1 data-t="t">Professor an der Tafel</h1>
+  <p class="lead" data-t="lead"></p>
+  <ol class="lds">
+   <li><h2 data-t="s1"></h2><p data-t="s1p"></p>
+    <div class="ldrow"><button type="button" class="b pri" id="ldCopy" data-t="copy"></button><button type="button" class="b" id="ldShow" aria-expanded="false" aria-controls="ldPrompt" data-t="show"></button></div>
+    <pre id="ldPrompt" tabindex="0" hidden></pre></li>
+   <li><h2 data-t="s2"></h2><p data-t="s2p"></p></li>
+   <li><h2 data-t="s3"></h2>
+    <textarea id="ldText" spellcheck="false" autocomplete="off" data-tp="paste"></textarea>
+    <div class="ldrow"><button type="button" class="b pri" id="ldGo" data-t="go"></button><label class="b ldfile"><span data-t="file"></span><input type="file" id="ldFile" accept=".json,.txt,application/json,text/plain"></label></div>
+    <p data-t="s3p"></p>
+    <div id="ldMsg" role="alert" hidden></div></li>
+  </ol>
+  <div class="ldex" id="ldEx"><p data-t="ex"></p><div class="ldrow"><button type="button" class="b" data-ex="examples/kombinatorik.json">Kombinatorik (Deutsch)</button><button type="button" class="b" data-ex="examples/pythagoras-en.json">Pythagoras (English)</button></div></div>
+  <p class="ldnote" data-t="note"></p>
+  <p class="ldnote"><a href="https://github.com/Stefan951-alt/professor-tafel" target="_blank" rel="noopener" data-t="gh"></a></p>
+ </div>
+</div>
+<header><h1 id="ttl">Professor an der Tafel</h1><span id="prog"></span><button type="button" class="b" id="ldh" hidden>Andere Vorlesung laden</button></header>
+<div class="lay">
+ <section>
+  <div id="pwrap">
+   <div id="player">
+    <div id="world"><div id="board"><div id="bin"></div></div><svg id="ov" aria-hidden="true"></svg></div>
+    <div id="tcard"><small id="tcn"></small><b id="tct"></b></div>
+    <div id="cc" hidden><span id="cct"></span></div>
+    <button id="big" class="start" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="bigl">Vorlesung starten</span></button>
+    <div id="hud">
+     <div id="tl" title="Zu einer Stelle springen"></div>
+     <div class="bar">
+      <button id="pp" aria-label="Abspielen oder Pause (K)"></button>
+      <button id="prev" aria-label="Schritt zurück (Pfeil links)"></button>
+      <button id="nxt" aria-label="Schritt überspringen (Pfeil rechts)"></button>
+      <button id="snd" aria-label="Ton an oder aus" hidden></button>
+      <span id="time">0:00 / 0:00</span>
+      <span id="chap"></span>
+      <button id="talkb" class="talk" aria-label="Stopp und mit dem Professor reden (Leertaste)"></button>
+      <button id="spd" aria-label="Einstellungen: Tempo, Stimme, Untertitel">1×</button>
+      <button id="fs" aria-label="Vollbild (F)"></button>
+     </div>
+     <div id="menu" hidden>
+      <div class="row" id="rates"><b>Tempo</b></div>
+      <div class="row" id="figrow"><b>Lehrkraft</b><button type="button" data-fig="m" aria-pressed="true">Professor</button><button type="button" data-fig="f" aria-pressed="false">Professorin</button></div>
+      <div class="row" id="vrow" hidden><b>Stimme</b><select id="voice" aria-label="Stimme"><option value="">Standard</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select><p id="vnote" hidden></p></div>
+      <label><input type="checkbox" id="ccx"> Untertitel</label>
+      <label><input type="checkbox" id="camx"> Kamera zoomt auf die Tafel</label>
+      <label id="tonl" hidden><input type="checkbox" id="tonx"> Professor spricht laut</label>
+      <button type="button" class="mi" id="aim" hidden>KI verbinden …</button>
+     </div>
+    </div>
+   </div>
+   <div id="quiz" hidden>
+    <h3 id="qlab">Aufgabe</h3>
+    <p id="qq"></p>
+    <form class="qrow" id="af"><input type="text" id="ans" autocomplete="off" placeholder="z.B. 120, 3^30, 1/7 oder 10!" aria-label="Deine Antwort"><button class="b pri" id="chk">Prüfen</button></form>
+    <div class="qrow"><button class="b" id="qmic" type="button" hidden></button><button class="b" id="hintb" type="button">Tipp</button><button class="b" id="helpb" type="button">Erklär's mir</button><button class="b" id="solb" type="button" hidden>Lösung zeigen</button></div>
+    <div id="fb"></div>
+   </div>
+  </div>
+  <nav id="chips" class="scroll" aria-label="Kapitel"></nav>
+ </section>
+ <aside id="tutor" aria-label="Gespräch mit dem Professor">
+  <div class="th">
+   <svg id="avF" hidden viewBox="-34 -300 68 84" aria-hidden="true"><circle cx="0" cy="-258" r="30" fill="#3a281b"/><path d="M0,-290 C-20,-290 -30,-279 -29,-258 L-29,-243 Q-29,-235 -21,-236 L21,-236 Q29,-235 29,-243 L29,-258 C30,-279 20,-290 0,-290 Z" fill="#a0522d"/><circle cx="-23" cy="-256" r="4.5" fill="#f0c8a4"/><circle cx="23" cy="-256" r="4.5" fill="#f0c8a4"/><circle cx="0" cy="-258" r="23" fill="#f0c8a4"/><path d="M-23,-256 Q-25,-284 1,-285 Q25,-284 24,-256 Q22,-275 9,-277 Q-4,-278 -12,-270 Q-19,-264 -23,-256 Z" fill="#a0522d"/><circle cx="-9" cy="-262" r="7" fill="none" stroke="#222" stroke-width="2"/><circle cx="9" cy="-262" r="7" fill="none" stroke="#222" stroke-width="2"/><circle cx="-9" cy="-262" r="2.2" fill="#222"/><circle cx="9" cy="-262" r="2.2" fill="#222"/><ellipse cx="0" cy="-245" rx="4.5" ry="1.8" fill="#9c3b47"/><circle cx="23.5" cy="-250" r="2" fill="#e2bd55"/><circle cx="-23.5" cy="-250" r="2" fill="#e2bd55"/></svg>
+   <svg id="avM" viewBox="-34 -300 68 84" aria-hidden="true"><circle cx="0" cy="-258" r="30" fill="#3a281b"/><circle cx="0" cy="-258" r="24" fill="#f0c8a4"/><path d="M-24,-260 Q-30,-282 -13,-283 Q-21,-273 -19,-257 Z M24,-260 Q30,-282 13,-283 Q21,-273 19,-257 Z" fill="#dcdcdc"/><path d="M-20,-254 Q-21,-230 0,-228 Q21,-230 20,-254 Q10,-242 0,-243 Q-10,-242 -20,-254 Z" fill="#dcdcdc"/><circle cx="-9" cy="-264" r="7" fill="none" stroke="#222" stroke-width="2"/><circle cx="9" cy="-264" r="7" fill="none" stroke="#222" stroke-width="2"/><circle cx="-9" cy="-264" r="2.2" fill="#222"/><circle cx="9" cy="-264" r="2.2" fill="#222"/></svg>
+   <div><h2>Dein Tutor</h2><div id="stat">bereit</div></div>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div id="aibar" hidden><span id="aist"></span><button type="button" class="b" id="aib">KI verbinden</button></div>
+  <div id="sugg"></div>
+  <form id="tf"><button type="button" id="mic2" aria-label="Sprechen (Leertaste)" hidden></button><input type="text" id="tq" autocomplete="off" placeholder="Frag mich etwas …" aria-label="Nachricht an den Professor"><button class="b pri" id="tsend">Senden</button></form>
+  <p class="keys">Leertaste: Stopp und sprechen · K: Pause · Pfeiltasten: Schritt · F: Vollbild</p>
+ </aside>
+</div>
+<dialog id="aidlg" aria-labelledby="aiT">
+ <form id="aiform" method="dialog" novalidate>
+  <h3 id="aiT">KI verbinden</h3>
+  <p class="aisub">Damit du mit dem Professor reden kannst: Wähl deine KI und gib deinen eigenen API-Schlüssel ein.</p>
+  <label>Anbieter<select id="aiprov">
+   <option value="gemini">Google Gemini (Gratis-Schlüssel möglich)</option>
+   <option value="openai">OpenAI (ChatGPT-Modelle)</option>
+   <option value="anthropic">Anthropic (Claude)</option>
+   <option value="openrouter">OpenRouter (viele Modelle, ein Schlüssel)</option>
+   <option value="custom">Anderer Dienst (OpenAI-kompatibel, z. B. Ollama)</option>
+  </select></label>
+  <label id="aibasel" hidden>Adresse des Dienstes<input type="url" id="aibase" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
+  <label><span id="aikeyt">API-Schlüssel</span><input type="password" id="aikey" autocomplete="off" spellcheck="false"></label>
+  <a id="aikeyl" href="#" target="_blank" rel="noopener">So bekommst du einen Schlüssel</a>
+  <div class="aimrow"><label>Modell<input type="text" id="aimodel" list="aimodels" autocomplete="off" spellcheck="false"></label><button type="button" class="b" id="ailist">Liste laden</button></div>
+  <datalist id="aimodels"></datalist>
+  <label class="chk"><input type="checkbox" id="airem"> Schlüssel auf diesem Gerät merken</label>
+  <p class="ainote">Dein Schlüssel bleibt in diesem Browser und geht nur direkt an den gewählten Anbieter. Deine Fragen und der Inhalt der Vorlesung gehen an diesen Anbieter; es gelten seine Preise und Datenschutzregeln.</p>
+  <div id="aimsg" role="status"></div>
+  <div class="airow"><button type="button" class="b" id="aioff" hidden>Trennen</button><button type="button" class="b" id="aiclose">Abbrechen</button><button type="submit" class="b pri" id="aigo">Verbinden</button></div>
+ </form>
+</dialog>
+<script type="application/json" id="lecture">{"player":true}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+/* prompt that makes any AI write a lecture file (player page, "copy prompt") */
+const ANY_AI_PROMPT="Write a video lecture for the \"Professor an der Tafel\" player: a drawn professor writes on a chalkboard, points at lines with a stick, speaks, and asks quiz questions. Base it on the material I attach or paste (script, slides, notes) or on the topic I name. Explain everything in your own words.\n\nReply with ONE JSON object in a ```json code block and nothing else.\n\nFormat (an example; replace every value with real content):\n\n```json\n{\n \"title\": \"Short lecture title\",\n \"language\": \"en\",\n \"course\": \"Subject or course name\",\n \"summary\": \"What a tutor needs to answer questions: definitions, formulas, and every example of the lecture with its numbers.\",\n \"chapters\": [\n  {\"title\": \"First chapter\", \"steps\": [\n   [{\"heading\": \"Pythagoras' theorem\", \"say\": \"Hello! Today we look at right triangles. You can interrupt me at any time with the space bar or the yellow button.\"}],\n   [{\"write\": \"Legs $a$, $b$ · hypotenuse $c$\", \"id\": \"names\", \"say\": \"The two short sides are the legs, the long one is the hypotenuse.\"}],\n   [{\"math\": \"a^2+b^2=c^2\", \"id\": \"thm\", \"color\": \"yellow\", \"say\": \"a squared plus b squared equals c squared.\"}],\n   [{\"point\": \"thm\", \"say\": \"Remember this line, we will use it all the time.\"}],\n   [{\"say\": \"Let's try it with numbers.\"}],\n   [{\"quiz\": \"A right triangle has legs 6 and 8. How long is the hypotenuse?\", \"answer\": 10,\n     \"hint\": \"Add 6 squared and 8 squared, then take the square root.\",\n     \"solution\": [{\"math\": \"c=\\\\sqrt{36+64}=\\\\sqrt{100}=10\", \"color\": \"yellow\", \"say\": \"Exactly, ten. Thirty-six plus sixty-four is one hundred.\"}]}]\n  ]}\n ]\n}\n```\n\nRules:\n- \"language\" is the code of the language you write in (de, en, es, fr, it, ...). Write the lecture in the language of my material, unless I ask for another one. In German, address the student with \"du\".\n- One chapter per idea, in the order of the material. A whole script: 8 to 14 chapters. One topic: 3 to 6. Each chapter: 4 to 8 steps and about 9 board lines (at most 12, quiz solutions included). Most chapters end with a quiz.\n- A step is a list of ops. Every op is exactly ONE of: \"heading\", \"write\", \"math\", \"point\", \"quiz\", or only \"say\".\n- \"say\" is spoken text: 1 to 3 short sentences. No LaTeX, no $ signs, no formula symbols. Read formulas out in words (\"a squared\", \"n choose k\").\n- Board lines are short: headings up to about 45 characters, \"write\" lines up to about 55 (inline math as $...$). One formula per \"math\" line. \"math\" is LaTeX for KaTeX without $ signs.\n- In JSON every backslash is written twice: \\\\frac, \\\\sqrt, \\\\cdot.\n- \"point\" names the \"id\" of a line written earlier in the same chapter. Give an \"id\" to every line you want to point at later.\n- \"color\": \"yellow\" for results and key formulas, \"pink\" for conditions and warnings, \"blue\" for side notes. Leave it out for normal chalk.\n- A quiz has one numeric \"answer\" (fractions as decimals, for example 0.125), a \"hint\" that helps without giving the answer away, and a \"solution\": a list of ops (no quiz inside) whose first \"say\" confirms the result. Only one quiz per step, and it is the last op of its step. For rounded answers add \"tolerance\", for example 0.005.\n- The very first op greets the student and tells them they can interrupt at any time with the space bar or the yellow button.\n- \"summary\" lists the definitions, formulas and every example with its numbers, in plain text (up to about 4000 characters).\n- Output valid JSON: double quotes, no comments, no trailing commas.\n- If the lecture is too long for one reply, stop after a complete chapter and close the JSON properly. When I write \"next\", send the remaining chapters as a JSON array of chapter objects: [{\"title\": \"...\", \"steps\": [...]}, ...]. Repeat until all chapters are done.\n";
+const PKEY='prof:player:lecture';
+function bootLecture(LEC){
+/* ---------- lecture data ---------- */
+const LANG=String(LEC.language||'de').toLowerCase().replace('_','-');
+const LBASE=LANG.split('-')[0];
+const DE=LBASE==='de';
+const LANGTAG=LANG.includes('-')?LANG.replace(/-(\w+)$/,(m,x)=>'-'+x.toUpperCase()):(({de:'de-DE',en:'en-US',es:'es-ES',fr:'fr-FR',it:'it-IT',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',tr:'tr-TR',sv:'sv-SE',da:'da-DK',cs:'cs-CZ',hr:'hr-HR',sr:'sr-RS',hu:'hu-HU',ro:'ro-RO'})[LBASE]||LANG);
+let LANGNAME=LANG;try{LANGNAME=new Intl.DisplayNames(['en'],{type:'language'}).of(LANG)||LANG}catch(e){}
+try{if(LEC.title){document.title=String(LEC.title);document.getElementById('ttl').textContent=String(LEC.title)}document.documentElement.lang=LANG}catch(e){}
+/* UI texts: the German text is the key. English comes from ui-en.json; a lecture may add its own "ui" map for any language. */
+const EN={"Abspielen oder Pause (K)":"Play or pause (K)","Schritt zurück (Pfeil links)":"Step back (left arrow)","Schritt überspringen (Pfeil rechts)":"Skip step (right arrow)","Ton an oder aus":"Sound on or off","Stopp und mit dem Professor reden (Leertaste)":"Stop and talk to the professor (space bar)","Einstellungen: Tempo, Stimme, Untertitel":"Settings: speed, voice, subtitles","Vollbild (F)":"Fullscreen (F)","Zu einer Stelle springen":"Jump to a position","Tempo":"Speed","Stimme":"Voice","Standard":"Default","Untertitel":"Subtitles","Kamera zoomt auf die Tafel":"Camera zooms in on the board","Professor spricht laut":"Professor speaks aloud","Vorlesung starten":"Start lecture","Aufgabe":"Exercise","z.B. 120, 3^30, 1/7 oder 10!":"e.g. 120, 3^30, 1/7 or 10!","Deine Antwort":"Your answer","Prüfen":"Check","Tipp":"Hint","Erklär's mir":"Explain it to me","Lösung zeigen":"Show solution","Kapitel":"Chapters","Gespräch mit dem Professor":"Conversation with the professor","Dein Tutor":"Your tutor","bereit":"ready","Frag mich etwas …":"Ask me something …","Nachricht an den Professor":"Message to the professor","Senden":"Send","Sprechen (Leertaste)":"Speak (space bar)","Leertaste: Stopp und sprechen · K: Pause · Pfeiltasten: Schritt · F: Vollbild":"Space: stop and talk · K: pause · Arrow keys: step · F: fullscreen","Kapitel {n}":"Chapter {n}","Kapitel {n} von {m}":"Chapter {n} of {m}","Kapitel {n}: {name}":"Chapter {n}: {name}","Kapitel {n}/{m} · {name}":"Chapter {n}/{m} · {name}","Fortsetzen: Kapitel {n}":"Resume: chapter {n}","Nochmal von vorne":"Start over","Weiter mit der Vorlesung":"Continue the lecture","Pause (K)":"Pause (K)","Abspielen (K)":"Play (K)","Fertig":"Done","Stopp \u0026 fragen":"Stop \u0026 ask","Sprechen":"Speak","Antwort sagen":"Say answer","Vorlesung läuft":"Lecture running","Vorlesung läuft · Mikro antippen zum Unterbrechen":"Lecture running · tap the mic to interrupt","Vorlesung läuft · Leertaste zum Unterbrechen":"Lecture running · press space to interrupt","pausiert":"paused","Ende der Vorlesung":"End of the lecture","Geschafft!":"Done!","Geschafft! {n} von {m} Aufgaben gelöst":"Done! {n} of {m} exercises solved","{n} von {m} Aufgaben gelöst":"{n} of {m} exercises solved","Übung vom Professor":"Exercise from the professor","Aufgabe: die Vorlesung wartet auf dich":"Exercise: the lecture is waiting for you","Richtig!":"Correct!","Das kann ich nicht lesen. Tipp eine Zahl, einen Bruch (1/7), 3^30 oder 10!, oder sag mir deine Antwort.":"I can’t read that. Type a number, a fraction (1/7), 3^30 or 10!, or tell me your answer.","Hmm, noch nicht. ":"Hmm, not yet. ","Nicht ganz. Überleg nochmal in Ruhe, hol dir einen Tipp oder frag mich.":"Not quite. Think it over, get a hint or ask me.","Nicht ganz. Überleg nochmal in Ruhe oder hol dir einen Tipp.":"Not quite. Think it over or get a hint.","Noch nicht ganz. Versuch es nochmal.":"Not quite yet. Try again.","Richtig, sehr gut! So sieht der Lösungsweg aus.":"Correct, very good! This is how the solution goes.","Schau, so geht der Lösungsweg.":"Look, this is how the solution goes.","Tipp: ":"Hint: ","Lies die Aufgabe nochmal genau und überleg dir den ersten Schritt.":"Read the exercise again carefully and think about the first step.","Gut, weiter geht’s!":"Good, let’s go on!","Gespräche mit mir sind hier ausgeschaltet.":"Conversations with me are switched off here.","Für ein Gespräch mit mir öffne die Vorlesung in Claude. Die Vorlesung selbst läuft auch hier.":"To talk with me, open the lecture in Claude. The lecture itself also runs here.","denkt nach …":"thinking …","Hmm … Moment.":"Hmm … one moment.","erklärt …":"explaining …","Ich brauche kurz eine Pause. Frag mich gleich nochmal.":"I need a short break. Ask me again in a moment.","Da ist etwas schiefgegangen. Sag es mir bitte nochmal.":"Something went wrong. Please tell me again.","Hmm, das habe ich nicht ganz verstanden. Kannst du es nochmal anders sagen?":"Hmm, I didn’t quite get that. Can you say it another way?","Ohne Mikrofon-Freigabe kannst du mir einfach schreiben.":"Without microphone access you can simply type to me.","hört zu …":"listening …","Ich höre zu …":"I’m listening …","Du: ":"You: ","bereit: schreib mir einfach":"ready: just type to me","bereit: Mikro antippen und antworten":"ready: tap the mic and answer","bereit: Leertaste drücken und antworten":"ready: press space and answer","Erklär das nochmal einfacher":"Explain that more simply","Warum ist das so?":"Why is that?","Zeig mir ein Beispiel":"Show me an example","Gib mir eine Übungsaufgabe":"Give me an exercise","Wie hängt das zusammen?":"How does this fit together?","Mach weiter":"Continue","Ich komme bei der Aufgabe nicht weiter. Kannst du mir Schritt für Schritt helfen, ohne gleich die Lösung zu verraten?":"I’m stuck on the exercise. Can you help me step by step without giving away the solution right away?","Erklär mir bitte die Aufgabe.":"Please explain the exercise to me.","Unterbrich mich jederzeit: Tipp auf den gelben Mikro-Knopf und rede einfach. Ich erkläre es dir an der Tafel, und wir reden so lange, bis es sitzt.":"Interrupt me any time: tap the yellow mic button and just talk. I’ll explain it at the board, and we’ll keep talking until it clicks.","Unterbrich mich jederzeit: Leertaste oder gelber Knopf, dann einfach reden. Ich erkläre es dir an der Tafel, und wir reden so lange, bis es sitzt.":"Interrupt me any time: press space or the yellow button, then just talk. I’ll explain it at the board, and we’ll keep talking until it clicks.","KI verbinden …":"Connect AI …","KI verbinden":"Connect AI","Andere Vorlesung laden":"Load another lecture","Damit du mit dem Professor reden kannst: Wähl deine KI und gib deinen eigenen API-Schlüssel ein.":"To talk with the professor, choose your AI and enter your own API key.","Anbieter":"Provider","Google Gemini (Gratis-Schlüssel möglich)":"Google Gemini (free key available)","OpenAI (ChatGPT-Modelle)":"OpenAI (ChatGPT models)","OpenRouter (viele Modelle, ein Schlüssel)":"OpenRouter (many models, one key)","Anderer Dienst (OpenAI-kompatibel, z. B. Ollama)":"Other service (OpenAI-compatible, e.g. Ollama)","Adresse des Dienstes":"Service address","API-Schlüssel":"API key","API-Schlüssel (falls nötig)":"API key (if needed)","So bekommst du einen Schlüssel":"How to get a key","Modell":"Model","Liste laden":"Load list","Schlüssel auf diesem Gerät merken":"Remember the key on this device","Dein Schlüssel bleibt in diesem Browser und geht nur direkt an den gewählten Anbieter. Deine Fragen und der Inhalt der Vorlesung gehen an diesen Anbieter; es gelten seine Preise und Datenschutzregeln.":"Your key stays in this browser and goes only to the provider you chose. Your questions and the lecture content go to that provider; its prices and privacy rules apply.","Trennen":"Disconnect","Abbrechen":"Cancel","Verbinden":"Connect","Ändern":"Change","Deine KI: {name} · {model}":"Your AI: {name} · {model}","Für Gespräche: KI verbinden":"To talk with me: connect an AI","Damit ich dir antworten kann, verbinde zuerst eine KI.":"To answer you, I need an AI: connect one first.","Ich halte die Vorlesung und prüfe deine Antworten. Willst du mich unterbrechen und mit mir reden? Dann verbinde unten eine KI: Gemini, ChatGPT, Claude oder eine andere.":"I'll give the lecture and check your answers. Want to interrupt me and talk? Then connect an AI below: Gemini, ChatGPT, Claude or another one.","{name} hat den Schlüssel abgelehnt. Prüf ihn bitte.":"{name} rejected the key. Please check it.","Das Modell „{model}“ gibt es bei {name} nicht, oder dein Schlüssel darf es nicht nutzen. Lade die Liste und wähl ein anderes.":"{name} has no model \"{model}\", or your key may not use it. Load the list and pick another one.","{name} meldet zu viele Anfragen oder kein Guthaben. Warte kurz oder schau in dein Konto dort.":"{name} reports too many requests or no credit left. Wait a moment or check your account there.","Ich komme nicht zu {name} durch. Bist du online? Bei einem eigenen Dienst: Stimmt die Adresse, und erlaubt er Aufrufe aus dem Browser (CORS)?":"I can't reach {name}. Are you online? For your own service: is the address right, and does it allow calls from the browser (CORS)?","{name} wollte darauf nicht antworten.":"{name} declined to answer that.","{name} meldet einen Fehler.":"{name} reported an error.","Die KI":"The AI","KI getrennt. Dein Schlüssel ist von diesem Gerät gelöscht.":"AI disconnected. Your key was deleted from this device.","Bitte gib deinen API-Schlüssel ein.":"Please enter your API key.","Bitte gib die Adresse des Dienstes ein, zum Beispiel http://localhost:11434/v1":"Please enter the service address, for example http://localhost:11434/v1","Bitte gib ein Modell an.":"Please enter a model.","Ich teste die Verbindung …":"Testing the connection …","leere Antwort":"empty answer","Verbunden mit {name} ({model}). Unterbrich mich jederzeit und frag mich, was du willst.":"Connected to {name} ({model}). Interrupt me any time and ask me anything.","Nach 60 Sekunden kam keine Antwort. Versuch es nochmal oder nimm ein schnelleres Modell.":"No answer after 60 seconds. Try again or pick a faster model.","Für die Liste brauche ich zuerst deinen API-Schlüssel.":"I need your API key first to load the list.","Lade die Modelle …":"Loading the models …","{n} Modelle gefunden: Tipp ins Feld „Modell“ und wähl eines aus.":"{n} models found: type into the \"Model\" field and pick one.","Keine Modelle gefunden.":"No models found.","Lehrkraft":"Teacher","Professor":"Man","Professorin":"Woman","weiblich":"female","männlich":"male","Passend zur Lehrkraft":"Matching the teacher","Für diese Sprache hat dein Browser keine weibliche Stimme.":"Your browser has no female voice for this language.","Für diese Sprache hat dein Browser keine männliche Stimme.":"Your browser has no male voice for this language.","Claude verrät nicht, ob eine Stimme männlich oder weiblich klingt. Stell die Lehrkraft passend ein, ich merke sie mir für jede Stimme.":"Claude doesn’t say whether a voice sounds male or female. Pick the matching teacher and I’ll remember it for each voice.","Hallo! So klinge ich.":"Hello! This is how I sound.","Natürlich klingend":"Natural-sounding","Weitere Stimmen":"Other voices"};
+const UI=Object.assign({},DE?{}:EN,LEC.ui&&typeof LEC.ui==='object'?LEC.ui:{});
+const tr=(k,v)=>{let s=Object.prototype.hasOwnProperty.call(UI,k)?String(UI[k]):k;if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m);return s};
+const numTxt=x=>DE?String(x).replace('.',','):String(x);
+function translateDom(){
+ if(!Object.keys(UI).length)return;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;const s=n.nodeValue.trim();if(s&&Object.prototype.hasOwnProperty.call(UI,s))n.nodeValue=n.nodeValue.replace(s,UI[s])}
+ document.querySelectorAll('[aria-label],[placeholder],[title]').forEach(el=>{for(const a of ['aria-label','placeholder','title']){const v=el.getAttribute(a);if(v&&Object.prototype.hasOwnProperty.call(UI,v))el.setAttribute(a,UI[v])}});
+}
+/* lecture file -> internal steps */
+const COLORS={yellow:'y',pink:'p',blue:'t'};
+function normOp(o,auto){
+ if(!o||typeof o!=='object')return null;
+ const cl=COLORS[o.color]||'';
+ const say=typeof o.say==='string'&&o.say.trim()?o.say.trim():undefined;
+ const id=o.id!=null&&String(o.id).trim()?String(o.id):auto;
+ if(o.quiz!=null){const a=typeof o.answer==='number'?o.answer:Number(o.answer);if(!isFinite(a))return null;return {ask:{q:String(o.quiz),a,hint:String(o.hint||''),sol:(Array.isArray(o.solution)?o.solution:[]).map((x,i)=>normOp(x,auto+'s'+i)).filter(x=>x&&!x.ask),tol:typeof o.tolerance==='number'&&o.tolerance>=0?o.tolerance:undefined}}}
+ if(o.heading!=null)return {w:id,k:'t',c:String(o.heading),say,cl:'h'};
+ if(o.math!=null)return {w:id,k:'m',c:String(o.math),say,cl};
+ if(o.write!=null)return {w:id,k:'t',c:String(o.write),say,cl};
+ if(o.point!=null)return {p:String(o.point),say};
+ if(say)return {say};
+ return null;
+}
+const SC=(Array.isArray(LEC.chapters)?LEC.chapters:[]).map((c,ci)=>({n:String(c&&c.title||tr('Kapitel {n}',{n:ci+1})),g:(Array.isArray(c&&c.steps)?c.steps:[]).map((st,si)=>(Array.isArray(st)?st:[st]).map((o,oi)=>normOp(o,'a'+ci+'_'+si+'_'+oi)).filter(Boolean)).filter(g=>g.length)})).filter(c=>c.g.length);
+if(!SC.length)SC.push({n:String(LEC.title||'Lecture'),g:[[{w:'h',k:'t',c:String(LEC.title||'Lecture'),cl:'h'}]]});
+const SUMMARY=String(LEC.summary||SC.map(s=>s.n+': '+s.g.flat().filter(o=>o.w).map(o=>o.c).join(' | ')).join(' / ')).slice(0,6000);
+const CHAPS=SC.map((s,i)=>(i+1)+'. '+s.n).join('; ');
+const SKEY='prof:'+String(LEC.title||'lecture').slice(0,80);
+const PROMPT=`You are "the Professor": a warm, patient online tutor. Course: ${LEC.course||LEC.title||''}. You are giving a video lecture at a chalkboard ("${LEC.title||''}"). The student has just stopped you and is now talking to you. Talk with them like a real private tutor and explain things using the board.
+
+Language: speak and write only ${LANGNAME}.${DE?' Address the student informally with "du".':' Use a friendly, informal tone.'}
+
+How you answer:
+- Your answer is a sequence of steps ("steps"). Each step has "say" (1 to 2 spoken sentences) and at most ONE board action: "point" (the number of a board line you point at with your stick while speaking) OR "write" (a new board line you write live while speaking). Usually 2 to 6 steps.
+- Explain with the board: point at lines that are already there when they fit the question, and write new lines when a calculation, formula or example helps.
+- Line numbers: the lines currently on the board have the numbers listed below. Every new line you write gets the next free number (with "newBoard": true numbering starts at 0).
+- "newBoard": true only if you need an empty board for a different topic or more than 8 lines are already there. Otherwise false.
+- A new line is {"m":true,"c":"LaTeX for KaTeX, without $"} for a formula or {"m":false,"c":"short text, at most 45 characters, inline math in $...$"}.
+- "say" is spoken language: short and natural, no LaTeX, no formula symbols, no emojis. Read formulas aloud in words.
+- Be Socratic: if the student is stuck on an exercise, give a hint first instead of the solution, unless they explicitly ask for the solution. End by checking understanding with a short question, or ask whether to continue the lecture.
+- For short replies like "yes", "ok" or "got it", one step without a board action is enough.
+- "action": "continue" if they want to go on with the lecture or agree to your suggestion to do so; "repeat" if they want to see the last lecture step again; "chapter" (with "chapter": 1 to ${SC.length}) if they want to jump to a chapter; otherwise "none".
+- "quiz": if an exercise is open and their message is an attempt at it (also in words), "correct" or "wrong" according to the given answer, otherwise null. With "wrong", don't reveal the answer.
+- "exercise": if they want to practise, set exactly ONE new exercise with a unique numeric answer: {"q":"exercise text","a":number,"hint":"hint","sol":"solution as LaTeX"}, and read it out in the last step. Otherwise null.
+- If they bring up something outside the subject, answer briefly and kindly steer back to the lecture.
+
+Chapters of the lecture: ${CHAPS}
+Material: ${SUMMARY}`;
+const FORMAT='Reply ONLY with JSON in exactly this shape and order, with no text before or after it: {"newBoard":false,"steps":[{"say":"...","point":null,"write":null}],"action":"none","chapter":null,"quiz":null,"exercise":null}';
+const GO=DE?/^\s*(ja|jo|ok(ay)?|passt|gut|super|alles klar|verstanden)?[,.!\s]*(dann\s*)?(mach(en wir)?|bitte|gerne)?\s*(mit der vorlesung\s*)?weiter(machen)?(\s*bitte)?[.!]*\s*$/i
+ :LBASE==='en'?/^\s*(yes|yeah|yep|ok(ay)?|sure|great|good|alright|got it|understood)?[,.!\s]*(then\s*)?(please\s*)?(let'?s\s*)?(go on|continue|keep going|carry on|move on|next)(\s*with the lecture)?(\s*please)?[.!]*\s*$/i
+ :/^\u0000$/;
+const pick=(m,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;
+/* browsers do not say whether a voice is male or female: guess it from the voice's name */
+const VNF=new Set('anna petra helena sandy shelley grandma hedda katja amala louisa seraphina ingrid leni elke gisela klarissa maja tanja vicki marlene zira hazel susan aria jenny ana michelle sonia libby maisie natasha clara emma ava samantha victoria karen moira tessa fiona veena allison zoe joelle noelle nicky martha catherine kathy amelie audrey aurelie julie hortense denise eloise brigitte vivienne monica paulina marisol elvira lucia laura alice federica elsa isabella ellen claire fenna colette luciana joana francisca raquel sara nora alva klara ida zuzana ioana milena yuna kyoko lekha lana melina mariska ewa zosia paloma ximena beatriz irene larissa francesca elisa iris heera kalpana linda heather lisa sabina carla mia lena julia sophie marie eva hanna hannah johanna nicole sarah jessica jennifer emily olivia charlotte amy kate molly salli joanna kendra kimberly ivy ruth'.split(' '));
+const VNM=new Set('stefan conrad killian florian jonas jan bernd christoph kasper klaus ralf markus yannick martin eddy flo grandpa reed rocko hans david mark george guy christopher eric roger steffan ryan thomas william liam andrew brian alex fred daniel rishi tom evan nathan aaron arthur gordon ralph albert jorge juan diego luca xander paul james richard sean henri jacques antoine alvaro pablo raul enrique cosimo giuseppe duarte antonio julio francisco lorenzo maarten frank colin magnus jakub filip peter michael lukas felix max tim jonathan matthew jacob ravi hemant prabhat joey justin kevin matthew russell geraint'.split(' '));
+const VHQ=/natural|neural|online|enhanced|premium|wavenet|studio/i;
+function voiceSex(v){
+ const n=String(v&&v.name||'').toLowerCase();
+ if(/female|weiblich|\bfrau\b|woman|femme|f[ée]minin|femenin|mujer|donna|kvinna|kobieta/.test(n))return 'f';
+ if(/\bmale\b|m[äa]nnlich|\bmann\b|\bman\b|homme|masculin|hombre|uomo/.test(n))return 'm';
+ if(/^google (deutsch|us english|français|italiano|nederlands)\b/.test(n))return 'f';
+ const w=n.replace(/^(microsoft|google|apple|amazon)\s+/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z]+/);
+ return !w?'':VNF.has(w[0])?'f':VNM.has(w[0])?'m':'';
+}
+/* outside Claude: the browser's own voice (and, if a tutor is reachable, its speech recognition) */
+function browserTTS(){
+ if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')return null;
+ const ss=window.speechSynthesis,cbs=[];let rate=1,cur=null,paused=false,dead=false;
+ let pick='',want='';
+ const vkey=v=>v.voiceURI||v.name;
+ const vlang=v=>String(v.lang||'').toLowerCase().replace('_','-');
+ /* the voices for the lecture's language, best first: exact region, natural-sounding, the system default */
+ const vrank=v=>(vlang(v)===LANGTAG.toLowerCase()?2:0)+(VHQ.test(v.name||'')?3:0)+(v.default?1:0);
+ const mine=()=>{let vs=[];try{vs=ss.getVoices()||[]}catch(e){}return vs.filter(v=>vlang(v).split('-')[0]===LBASE).map((v,i)=>[v,vrank(v),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])};
+ const voice=()=>{const vs=mine();if(!vs.length)return null;if(pick){const v=vs.find(x=>vkey(x)===pick);if(v)return v}if(want){const v=vs.find(x=>voiceSex(x)===want);if(v)return v}return vs[0]};
+ try{ss.getVoices()}catch(e){}
+ const emit=(l,i)=>cbs.forEach(f=>{try{f({id:l.id,line:i})}catch(e){}});
+ return {browser:true,
+  speak(lines,o={}){
+   if(!Array.isArray(lines))lines=[{text:String(lines)}];
+   if(cur)cur.end();try{ss.cancel();ss.resume()}catch(e){}paused=false;
+   if(dead)return Promise.reject({code:'not_granted'});
+   return new Promise((res,rej)=>{let i=0,done=false,tick=0;
+    const me={end(){clearInterval(tick);if(!done){done=true;rej({code:'interrupted'})}}};cur=me;
+    const next=()=>{clearInterval(tick);if(done||cur!==me)return;if(i>=lines.length){done=true;cur=null;res();return}
+     const l=lines[i++],n=i-1,u=new SpeechSynthesisUtterance(String(l.text)),v=voice();
+     if(v)u.voice=v;u.lang=v?v.lang:LANGTAG;u.rate=Math.max(.5,Math.min(2,l.rate||o.rate||rate));
+     let fin=false,began=false,el=0;
+     const go=()=>{if(fin)return;fin=true;next()};
+     u.onstart=()=>{began=true;if(cur===me)emit(l,n)};
+     u.onend=()=>{if(cur===me)go()};
+     u.onerror=e=>{if(cur!==me||fin)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;fin=true;clearInterval(tick);if(!began)emit(l,n);setTimeout(next,Math.max(1000,String(l.text).length*55))};
+     const maxD=Math.max(6000,String(l.text).length*160/u.rate);
+     /* some systems have no voices and never answer: then give up on the browser voice */
+     tick=setInterval(()=>{if(paused||fin||cur!==me)return;el+=250;if(!began&&el>=2500&&!n){dead=true;fin=true;clearInterval(tick);try{ss.cancel()}catch(e){}done=true;cur=null;rej({code:'not_granted'})}else if(el>=maxD)go()},250);
+     try{ss.speak(u)}catch(e){fin=true;clearInterval(tick);done=true;cur=null;rej({code:'not_granted'})}};
+    next()})},
+  onLine(f){cbs.push(f);return()=>{}},
+  stop(){if(cur)cur.end();cur=null;paused=false;try{ss.cancel();ss.resume()}catch(e){}return Promise.resolve()},
+  pause(){paused=true;try{ss.pause()}catch(e){}return Promise.resolve()},
+  resume(){paused=false;try{ss.resume()}catch(e){}return Promise.resolve()},
+  setRate(r){rate=r},
+  voices(){return mine().map(v=>({id:vkey(v),name:String(v.name||''),lang:String(v.lang||''),sex:voiceSex(v)}))},
+  setVoice(id,sex){pick=id||'';want=sex||''},
+  current(){const v=voice();return v?{id:vkey(v),name:String(v.name||''),sex:voiceSex(v)}:null},
+  onVoices(f){try{if(ss.addEventListener)ss.addEventListener('voiceschanged',f);else ss.onvoiceschanged=f}catch(e){}}
+ };
+}
+function browserDictation(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let rec=null;const P=[],F=[],ST=[];
+ return {browser:true,
+  start(){return new Promise((res,rej)=>{let ok=false;try{rec=new SR();rec.lang=LANGTAG;rec.interimResults=true;rec.continuous=true;
+    rec.onstart=()=>{ok=true;ST.forEach(f=>f({state:'listening'}));res()};
+    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F.forEach(f=>f({text:r[0].transcript}));else interim+=r[0].transcript}P.forEach(f=>f({text:interim}))};
+    rec.onerror=e=>{if(!ok)rej({code:e&&(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted':'failed'})};
+    rec.onend=()=>{rec=null;if(ok)ST.forEach(f=>f({state:'idle',reason:'stopped'}));else rej({code:'failed'})};
+    rec.start()}catch(e){rej(e)}})},
+  stop(){if(rec)try{rec.stop()}catch(e){}return Promise.resolve()},
+  onPartial(f){P.push(f);return()=>{}},onFinal(f){F.push(f);return()=>{}},onState(f){ST.push(f);return()=>{}}
+ };
+}
+/* older artifact pages offer window.claude.complete(prompt) instead of use() */
+const completeAdapter=fn=>async(msgs,o={})=>{const prompt=msgs.map(m=>(m.role==='user'?'Student: ':'Professor: ')+m.content).join('\n\n');const text=String(await fn(prompt));if(o.onText)o.onText({text,delta:text});return {text}};
+const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+const CAN_COMPLETE=!IN_CLAUDE&&!!(window.claude&&typeof window.claude.complete==='function');
+const STANDALONE=!IN_CLAUDE&&!CAN_COMPLETE;
+/* ---------- outside Claude: the student's own AI (Gemini, OpenAI, Claude API, OpenRouter, any OpenAI-compatible server) ---------- */
+const AIP={
+ gemini:{n:'Google Gemini',m:'gemini-flash-latest',k:'https://aistudio.google.com/apikey'},
+ openai:{n:'OpenAI',m:'gpt-6-luna',k:'https://platform.openai.com/api-keys'},
+ anthropic:{n:'Anthropic Claude',m:'claude-opus-5-5',k:'https://platform.claude.com/docs/en/get-api-key'},
+ openrouter:{n:'OpenRouter',m:'openrouter/auto',b:'https://openrouter.ai/api/v1',k:'https://openrouter.ai/keys'},
+ custom:{n:'',m:'',b:'http://localhost:11434/v1',k:''}
+};
+const aiName=c=>!c||!AIP[c.p]?'':c.p!=='custom'?AIP[c.p].n:(()=>{try{return new URL(c.base).host}catch(e){return String(c.base||'')}})();
+const aiReady=c=>!!(c&&AIP[c.p]&&c.model&&(c.p==='custom'?/^https?:\/\//i.test(c.base||''):c.key));
+function aiLoad(){try{const c=JSON.parse(localStorage.getItem('prof:ai')||'null');if(!c||!AIP[c.p])return null;let key='';try{key=(c.rem?localStorage:sessionStorage).getItem('prof:ai:key')||''}catch(e){}return {p:c.p,model:String(c.model||AIP[c.p].m||''),base:String(c.base||AIP[c.p].b||''),rem:!!c.rem,key}}catch(e){return null}}
+function aiStore(c){try{localStorage.setItem('prof:ai',JSON.stringify({p:c.p,model:c.model,base:c.base,rem:!!c.rem}));(c.rem?localStorage:sessionStorage).setItem('prof:ai:key',c.key||'');(c.rem?sessionStorage:localStorage).removeItem('prof:ai:key')}catch(e){}}
+function aiForget(){try{localStorage.removeItem('prof:ai:key');sessionStorage.removeItem('prof:ai:key')}catch(e){}}
+function aiMerge(msgs){const out=[];for(const m of msgs){const r=m.role==='assistant'?'assistant':'user',t=String(m.content||'');if(out.length&&out[out.length-1].role===r)out[out.length-1].content+='\n\n'+t;else out.push({role:r,content:t})}while(out.length&&out[0].role!=='user')out.shift();return out}
+/* server-sent events from a fetch response */
+async function* aiSSE(res){
+ const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+ const ev=raw=>{let e='';const d=[];for(const l of raw.split(/\r?\n/)){if(l.startsWith('event:'))e=l.slice(6).trim();else if(l.startsWith('data:'))d.push(l.slice(5).replace(/^ /,''))}return d.length?{e,d:d.join('\n')}:null};
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let m;while((m=/\r?\n\r?\n/.exec(buf))){const raw=buf.slice(0,m.index);buf=buf.slice(m.index+m[0].length);const x=ev(raw);if(x)yield x}}
+ buf+=dec.decode();if(buf.trim()){const x=ev(buf);if(x)yield x}
+}
+const aiEffort=m=>/^claude-(opus-(4-[6-9]|[5-9])|sonnet-(4-6|[5-9])|fable|haiku-[5-9])/.test(m);
+const aiFallback=m=>/^claude-(fable-5|opus-5|sonnet-5-5)/.test(m);
+const aiBase=c=>String(c.base||AIP[c.p].b||'').replace(/\/+$/,'');
+function aiReq(c,msgs){
+ const m=aiMerge(msgs),h={'content-type':'application/json'};let url,body,kind;
+ if(c.p==='gemini'){url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model.replace(/^models\//,''))+':streamGenerateContent?alt=sse';h['x-goog-api-key']=c.key;body={contents:m.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{responseMimeType:'application/json'}};kind='g'}
+ else if(c.p==='anthropic'){url='https://api.anthropic.com/v1/messages';Object.assign(h,{'x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'});body={model:c.model,max_tokens:4096,stream:true,messages:m};if(aiEffort(c.model))body.output_config={effort:'low'};if(aiFallback(c.model)){h['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}kind='a'}
+ else if(c.p==='openai'){url='https://api.openai.com/v1/responses';h.authorization='Bearer '+c.key;body={model:c.model,input:m,stream:true,store:false,text:{format:{type:'json_object'}}};kind='r'}
+ else{url=aiBase(c)+'/chat/completions';if(c.key)h.authorization='Bearer '+c.key;body={model:c.model,messages:m,stream:true};kind='c'}
+ return {url,h,body,kind};
+}
+const aiHttpErr=async res=>{let msg='';try{const t=await res.text();try{const j=JSON.parse(t),er=Array.isArray(j)?j[0]&&j[0].error:j.error;msg=er?(typeof er==='string'?er:er.message||er.status||er.type||''):(j.message||'')}catch(e){msg=t}}catch(e){}const s=res.status;return {code:s===401||s===403?'bad_key':s===429||s===529||s===503?'rate_limited':s===404?'model':'failed',status:s,message:String(msg||('HTTP '+s)).slice(0,300)}};
+/* same shape as Claude's sample(): (messages, {signal, onText}) -> {text}, streaming */
+function aiSample(c){
+ return async(msgs,o={})=>{
+  const {url,h,body,kind}=aiReq(c,msgs);let res;
+  try{res=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal:o.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'network',message:String(e&&e.message||e)}}
+  if(!res.ok)throw await aiHttpErr(res);
+  let text='',stop='';
+  for await(const x of aiSSE(res)){
+   if(x.d==='[DONE]')break;let j;try{j=JSON.parse(x.d)}catch(e){continue}
+   let d='';
+   if(kind==='g'){if(j.error)throw {code:'failed',message:String(j.error.message||'')};const cd=j.candidates&&j.candidates[0];if(cd&&cd.content&&Array.isArray(cd.content.parts))for(const p of cd.content.parts)if(typeof p.text==='string'&&!p.thought)d+=p.text;if(cd&&cd.finishReason&&!/^(STOP|MAX_TOKENS|FINISH_REASON_UNSPECIFIED)$/.test(cd.finishReason))stop=cd.finishReason;if(j.promptFeedback&&j.promptFeedback.blockReason)stop='blocked'}
+   else if(kind==='a'){if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta')d=j.delta.text||'';else if(j.type==='message_delta'&&j.delta&&j.delta.stop_reason)stop=j.delta.stop_reason;else if(j.type==='error'){const t=j.error&&j.error.type;throw {code:t==='rate_limit_error'||t==='overloaded_error'?'rate_limited':t==='authentication_error'||t==='permission_error'?'bad_key':t==='not_found_error'?'model':'failed',message:String(j.error&&j.error.message||'')}}}
+   else if(kind==='r'){if(j.type==='response.output_text.delta')d=typeof j.delta==='string'?j.delta:'';else if(j.type==='response.refusal.delta')stop='refusal';else if(j.type==='response.failed'||j.type==='error'){const er=(j.response&&j.response.error)||j.error||j;throw {code:'failed',message:String(er.message||er.code||'')}}}
+   else{if(j.error)throw {code:'failed',message:String(j.error.message||j.error)};const ch=j.choices&&j.choices[0];if(ch&&ch.delta&&typeof ch.delta.content==='string')d=ch.delta.content}
+   if(d){text+=d;if(o.onText)o.onText({text,delta:d})}
+  }
+  if(!text.trim()&&/refusal|SAFETY|blocked|PROHIBITED|RECITATION|BLOCKLIST|SPII/i.test(stop))throw {code:'refused',message:stop};
+  return {text};
+ };
+}
+async function aiModelList(c){
+ let url;const h={};
+ if(c.p==='gemini'){url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000';h['x-goog-api-key']=c.key}
+ else if(c.p==='anthropic'){url='https://api.anthropic.com/v1/models?limit=1000';Object.assign(h,{'x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'})}
+ else if(c.p==='openai'){url='https://api.openai.com/v1/models';h.authorization='Bearer '+c.key}
+ else{url=aiBase(c)+'/models';if(c.key)h.authorization='Bearer '+c.key}
+ let res;try{res=await fetch(url,{headers:h})}catch(e){throw {code:'network',message:String(e&&e.message||e)}}
+ if(!res.ok)throw await aiHttpErr(res);
+ const j=await res.json();let ids;
+ if(c.p==='gemini')ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,''));
+ else ids=(j.data||[]).map(m=>String(m.id));
+ if(c.p==='openai')ids=ids.filter(id=>/^(gpt|o\d|chat)/.test(id)&&!/(audio|realtime|transcribe|tts|image|search|embedding)/.test(id));
+ return [...new Set(ids)].sort();
+}
+const AI0=STANDALONE?aiLoad():null;
+const TALK_OK=IN_CLAUDE||CAN_COMPLETE||aiReady(AI0);
+let aiCfg=null,aiPend=null;
+
+const $=i=>document.getElementById(i);
+const player=$('player'),world=$('world'),bin=$('bin'),ov=$('ov'),cct=$('cct');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const IC={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',prev:'M6 6h2v12H6zM9.5 12l8.5 6V6z',next:'M16 6h2v12h-2zM6 18l8.5-6L6 6z',mic:'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z',stop:'M7 7h10v10H7z',vol:'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.47 4.47 0 0 0 2.5-4z',mute:'M3 9v6h4l5 5V4L7 9H3zM21 9.2 20.3 8.5 17.5 11.3 14.7 8.5 14 9.2 16.8 12 14 14.8 14.7 15.5 17.5 12.7 20.3 15.5 21 14.8 18.2 12z',fs:'M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 3v-3h2v5h-5v-2z'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const ASKS=SC.flatMap((s,i)=>s.g.map((g,j)=>g.some(o=>o.ask)?i+'-'+j:null)).filter(Boolean);
+const est=g=>g.reduce((t,o)=>t+Math.max(o.say?o.say.length*62:0,o.w?1800:0,o.p?900:0,o.ask?o.ask.q.length*62:0),0)+600;
+const TC=1900;
+const CD=SC.map(s=>s.g.reduce((t,g)=>t+est(g),0)+TC),TOT=CD.reduce((a,b)=>a+b,0);
+const RATES=[.75,1,1.25,1.5];
+
+let S={sc:0,st:0,solved:{},ton:true,rate:1,voice:'',fig:'',bv:'',vfig:{},cc:true,cam:true,log:[]};
+let playing=false,frozen=false,started=false,ended=false,pending=null,custom=null,tries=0,tutorBoard=false,needRebuild=false,talking=false,loopP=null,listening=false,resumeFlag=false,talkTok=0,partial=false,talkAC=null,sampleOff=false;
+let tts=null,sample=null,dict=null,hist=[],lastSaid='';
+const G={busy:false,fast:false,abort:false,kind:'',t0:0};
+let els={},vt=0,lineNo=0;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tex=c=>{try{return window.katex?katex.renderToString(String(c),{throwOnError:false,displayMode:false,maxExpand:200}):esc(c)}catch(e){return esc(c)}};
+const lineHTML=(k,c)=>k==='m'?tex(c):String(c).split('$').map((p,i)=>i%2?tex(p):esc(p)).join('');
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- professor ---------- */
+const svgEl=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||ov).appendChild(e);return e};
+const SK='#f0c8a4',JK='#8a6440',HR='#dcdcdc',JF='#8a3046',HF='#a0522d';
+/* two teachers share one skeleton: parts that only one of them has, and attributes that differ */
+const FIG={m:[],f:[]},FIGA=[];
+const only=(k,el)=>{FIG[k].push(el);return el};
+const vary=(el,f)=>{const m={};for(const n in f)m[n]=el.getAttribute(n);FIGA.push([el,m,f]);return el};
+const body=svgEl('g',{});
+svgEl('ellipse',{cx:0,cy:0,rx:44,ry:7,fill:'rgba(0,0,0,.3)'},body);
+const legL=svgEl('g',{},body),legR=svgEl('g',{},body);
+const lM=only('m',svgEl('g',{},legL)),rM=only('m',svgEl('g',{},legR)),lF=only('f',svgEl('g',{},legL)),rF=only('f',svgEl('g',{},legR));
+svgEl('rect',{x:-22,y:-112,width:18,height:108,rx:6,fill:'#2d3340'},lM);svgEl('ellipse',{cx:-16,cy:-4,rx:15,ry:6,fill:'#151515'},lM);
+svgEl('rect',{x:4,y:-112,width:18,height:108,rx:6,fill:'#2d3340'},rM);svgEl('ellipse',{cx:16,cy:-4,rx:15,ry:6,fill:'#151515'},rM);
+svgEl('rect',{x:-19,y:-112,width:13,height:106,rx:6,fill:'#3d3542'},lF);svgEl('ellipse',{cx:-13,cy:-5,rx:12,ry:5,fill:'#2a1a1e'},lF);
+svgEl('rect',{x:6,y:-112,width:13,height:106,rx:6,fill:'#3d3542'},rF);svgEl('ellipse',{cx:13,cy:-5,rx:12,ry:5,fill:'#2a1a1e'},rF);
+only('f',svgEl('path',{d:'M-32,-124 L32,-124 L37,-58 Q0,-53 -37,-58 Z',fill:'#6e2538'},body));
+const up=svgEl('g',{},body);
+const upM=only('m',svgEl('g',{},up)),upF=only('f',svgEl('g',{},up));
+svgEl('path',{d:'M-40,-200 Q-42,-219 -20,-221 L20,-221 Q42,-219 40,-200 L37,-102 Q0,-96 -37,-102 Z',fill:JK},upM);
+svgEl('polygon',{points:'-14,-221 14,-221 0,-174',fill:'#f4f1ea'},upM);
+svgEl('path',{d:'M-14,-221 L-4,-150 M14,-221 L4,-150',stroke:'#6d4d30','stroke-width':3,fill:'none'},upM);
+svgEl('polygon',{points:'-11,-217 0,-211 -11,-205',fill:'#c8323c'},upM);svgEl('polygon',{points:'11,-217 0,-211 11,-205',fill:'#c8323c'},upM);
+svgEl('circle',{cx:0,cy:-211,r:2.6,fill:'#9a2029'},upM);
+svgEl('circle',{cx:0,cy:-138,r:2.6,fill:'#5a3e26'},upM);svgEl('circle',{cx:0,cy:-120,r:2.6,fill:'#5a3e26'},upM);
+svgEl('path',{d:'M-38,-200 Q-40,-219 -19,-221 L19,-221 Q40,-219 38,-200 L34,-160 Q30,-136 35,-104 Q0,-98 -35,-104 Q-30,-136 -34,-160 Z',fill:JF},upF);
+svgEl('polygon',{points:'-13,-221 13,-221 0,-178',fill:'#f6efe6'},upF);
+svgEl('path',{d:'M-13,-221 L-3,-156 M13,-221 L3,-156',stroke:'#5e1f30','stroke-width':3,fill:'none'},upF);
+svgEl('path',{d:'M-9,-219 Q0,-203 9,-219',stroke:'#e9d48f','stroke-width':1.8,fill:'none'},upF);
+svgEl('circle',{cx:0,cy:-210,r:2.8,fill:'#e2bd55'},upF);
+svgEl('circle',{cx:0,cy:-140,r:2.6,fill:'#4a1726'},upF);svgEl('circle',{cx:0,cy:-123,r:2.6,fill:'#4a1726'},upF);
+svgEl('rect',{x:-7,y:-234,width:14,height:16,fill:SK},up);
+const head=svgEl('g',{},up);
+only('f',svgEl('path',{d:'M0,-296 C-25,-296 -38,-281 -37,-256 L-37,-239 Q-37,-228 -27,-229 Q-21,-229 -19,-234 L19,-234 Q21,-229 27,-229 Q37,-228 37,-239 L37,-256 C38,-281 25,-296 0,-296 Z',fill:HF},head));
+svgEl('circle',{cx:-28,cy:-256,r:6,fill:SK},head);svgEl('circle',{cx:28,cy:-256,r:6,fill:SK},head);
+svgEl('circle',{cx:0,cy:-258,r:28,fill:SK},head);
+const hairM=only('m',svgEl('g',{},head)),faceF=only('f',svgEl('g',{},head));
+svgEl('path',{d:'M-28,-258 Q-36,-284 -16,-286 Q-25,-274 -23,-256 Z M28,-258 Q36,-284 16,-286 Q25,-274 23,-256 Z M-6,-286 Q0,-294 6,-286 Q0,-289 -6,-286 Z',fill:HR},hairM);
+svgEl('path',{d:'M-23,-252 Q-25,-224 0,-221 Q25,-224 23,-252 Q12,-238 0,-239 Q-12,-238 -23,-252 Z',fill:HR},hairM);
+svgEl('path',{d:'M-29,-259 Q-32,-290 2,-291 Q32,-290 30,-259 Q28,-280 11,-282 Q-5,-283 -15,-274 Q-23,-268 -29,-259 Z',fill:HF},faceF);
+svgEl('path',{d:'M-13,-286 Q3,-291 19,-284',stroke:'#c06a3a','stroke-width':2.2,fill:'none','stroke-linecap':'round'},faceF);
+svgEl('circle',{cx:-16,cy:-245,r:4.5,fill:'rgba(226,110,110,.28)'},faceF);svgEl('circle',{cx:16,cy:-245,r:4.5,fill:'rgba(226,110,110,.28)'},faceF);
+svgEl('circle',{cx:-28.5,cy:-247.5,r:2.6,fill:'#e2bd55'},faceF);svgEl('circle',{cx:28.5,cy:-247.5,r:2.6,fill:'#e2bd55'},faceF);
+const mouth=vary(svgEl('ellipse',{cx:0,cy:-238,rx:6,ry:1.6,fill:'#5a2626'},head),{fill:'#9c3b47',rx:5.2});
+only('m',svgEl('path',{d:'M-11,-245 Q0,-252 11,-245 Q0,-242 -11,-245 Z',fill:'#c8c8c8'},head));
+svgEl('path',{d:'M0,-259 q4,6 0,8',stroke:'#b88a68','stroke-width':2,fill:'none'},head);
+const brows=vary(svgEl('path',{d:'M-17,-273 L-5,-275 M5,-275 L17,-273',stroke:'#cfcfcf','stroke-width':3,'stroke-linecap':'round',fill:'none'},head),{d:'M-17,-273 Q-11,-277.5 -5,-275 M5,-275 Q11,-277.5 17,-273',stroke:'#5b3a25','stroke-width':2.4});
+const eyes=svgEl('g',{},head);
+svgEl('circle',{cx:-10,cy:-264,r:2.5,fill:'#222'},eyes);svgEl('circle',{cx:10,cy:-264,r:2.5,fill:'#222'},eyes);
+only('f',svgEl('path',{d:'M-12.3,-266.2 l-2.6,-2.4 M12.3,-266.2 l2.6,-2.4',stroke:'#222','stroke-width':1.5,'stroke-linecap':'round',fill:'none'},eyes));
+svgEl('circle',{cx:-10,cy:-264,r:8,fill:'rgba(255,255,255,.18)',stroke:'#222','stroke-width':2},head);svgEl('circle',{cx:10,cy:-264,r:8,fill:'rgba(255,255,255,.18)',stroke:'#222','stroke-width':2},head);
+svgEl('path',{d:'M-2,-264 L2,-264',stroke:'#222','stroke-width':2},head);
+const stick=svgEl('line',{stroke:'#c79a5b','stroke-linecap':'round'}),tip=svgEl('circle',{fill:'#fff'});
+const armL=vary(svgEl('path',{fill:'none',stroke:JK,'stroke-linecap':'round'}),{stroke:JF}),armR=vary(svgEl('path',{fill:'none',stroke:JK,'stroke-linecap':'round'}),{stroke:JF});
+const handL=svgEl('circle',{fill:SK}),handR=svgEl('circle',{fill:SK});
+let figNow='m';
+function showFig(k){
+ k=k==='f'?'f':'m';figNow=k;
+ FIG.m.forEach(e=>{e.style.display=k==='m'?'':'none'});FIG.f.forEach(e=>{e.style.display=k==='f'?'':'none'});
+ FIGA.forEach(([el,m,f])=>{const a=k==='f'?f:m;for(const n in a){if(a[n]==null)el.removeAttribute(n);else el.setAttribute(n,a[n])}});
+ const am=document.getElementById('avM'),af=document.getElementById('avF');if(am)am.toggleAttribute('hidden',k!=='m');if(af)af.toggleAttribute('hidden',k!=='f');
+ genDom();
+}
+/* ---------- professor or professorin, matched to the voice ---------- */
+const TEACH=/^(f|w|female|woman|weiblich|frau|professorin)$/i.test(String(LEC.teacher||'').trim())?'f':'m';
+function vfigOk(o){const r={};if(o&&typeof o==='object')for(const k of ['std','buttery','airy','glassy','rounded'])if(o[k]==='m'||o[k]==='f')r[k]=o[k];return r}
+function teachSave(){save();try{localStorage.setItem('prof:teach',JSON.stringify({fig:S.fig,bv:S.bv,vfig:S.vfig}))}catch(e){}}
+/* the figure follows the voice when its sex is known; a teacher picked by hand chooses a matching voice */
+function teach(){
+ let k=S.fig||TEACH,note='';
+ if(tts&&tts.browser&&tts.setVoice){
+  tts.setVoice(S.bv,S.fig||TEACH);const c=tts.current(),sx=c&&c.sex;
+  if(!S.fig&&sx)k=sx;
+  else if(sx&&sx!==k)note=k==='f'?'Für diese Sprache hat dein Browser keine weibliche Stimme.':'Für diese Sprache hat dein Browser keine männliche Stimme.';
+ }else if(tts){const r=S.vfig[S.voice||'std'];if(r)k=r;note='Claude verrät nicht, ob eine Stimme männlich oder weiblich klingt. Stell die Lehrkraft passend ein, ich merke sie mir für jede Stimme.'}
+ showFig(k);
+ $('figrow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fig===k)));
+ const n=$('vnote');n.textContent=note?tr(note):'';n.hidden=!note;
+}
+function vLabel(v){
+ let n=v.name.replace(/^Microsoft\s+(?=\S)/,'').replace(/\s+-\s+[^-]+$/,'').replace(/\s*\([^()]*\([^()]*\)\)\s*$/,'').replace(/\s*\((natural|neural|enhanced|premium)\)/ig,'').replace(/\s+(online|desktop|multilingual)\b/ig,'').trim()||v.name;
+ if(v.lang&&v.lang.toLowerCase().replace('_','-')!==LANGTAG.toLowerCase())n+=' · '+v.lang;
+ return v.sex?n+' ('+tr(v.sex==='f'?'weiblich':'männlich')+')':n;
+}
+/* the browser's voices for this language in the menu */
+function bvList(){
+ if(!tts||!tts.browser||!tts.voices)return;
+ const vs=tts.voices(),sel=$('voice');sel.textContent='';
+ const o0=document.createElement('option');o0.value='';o0.textContent=tr('Passend zur Lehrkraft');sel.appendChild(o0);
+ const hq=v=>VHQ.test(v.name),good=vs.filter(hq),rest=vs.filter(v=>!hq(v)),grp=good.length&&rest.length;
+ for(const [list,lab] of [[good,'Natürlich klingend'],[rest,'Weitere Stimmen']]){if(!list.length)continue;let box=sel;if(grp){box=document.createElement('optgroup');box.label=tr(lab);sel.appendChild(box)}list.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=vLabel(v);box.appendChild(o)})}
+ sel.value=vs.some(v=>v.id===S.bv)?S.bv:'';
+ $('vrow').hidden=vs.length<2;
+ teach();
+}
+/* German UI texts that name the teacher */
+const GEN=[[/\bdem Professor\b/g,'der Professorin'],[/\bden Professor\b/g,'die Professorin'],[/\bdes Professors\b/g,'der Professorin'],[/\bvom Professor\b/g,'von der Professorin'],[/\bder Professor\b/g,'die Professorin'],[/(^|\s)Professor spricht/,'$1Professorin spricht']];
+const gen=t=>DE&&figNow==='f'?GEN.reduce((a,[r,x])=>a.replace(r,x),t):t;
+function genDom(){
+ if(!DE)return;
+ for(const [id,at] of [['talkb','aria-label'],['tutor','aria-label'],['tq','aria-label']]){const el=document.getElementById(id);if(!el)continue;if(el.dataset.g0==null)el.dataset.g0=el.getAttribute(at)||'';el.setAttribute(at,gen(el.dataset.g0))}
+ const t=document.getElementById('tonl'),tn=t&&[...t.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(tn){if(t.dataset.g0==null)t.dataset.g0=tn.nodeValue;tn.nodeValue=gen(t.dataset.g0)}
+ const p=document.querySelector('.aisub');if(p){if(p.dataset.g0==null)p.dataset.g0=p.textContent;p.textContent=gen(p.dataset.g0)}
+ const q=document.getElementById('qlab');if(q&&q.textContent)q.textContent=gen(q.textContent.replace('von der Professorin','vom Professor'));
+}
+/* a short sample in the new voice, only while nothing else is going on */
+function hello(){if(tts&&S.ton&&!playing&&!G.busy&&!talking&&!listening&&!P.talk)say(tr('Hallo! So klinge ich.'))}
+
+const P={x:0,tx:0,y:0,s:1,nk:1,mode:'idle',tgt:null,phase:0,leg:0,talk:false,think:false,listen:false,near:false,wait:[],hl:null,hr:null,blink:0,mt:0};
+let W=0,H=0,phone=false;
+function layout(){const ow=W;W=world.offsetWidth;H=world.offsetHeight;if(!W||!H)return;phone=H>W;ov.setAttribute('viewBox',`0 0 ${W} ${H}`);P.s=Math.min(H*(phone?.4:.6),W*.5)/300;P.y=H*(phone?.87:.975);if(!ow){P.x=P.tx=park()}else if(ow!==W){P.x*=W/ow;P.tx*=W/ow;P.hl=null;P.hr=null}fitAll();const mn=document.getElementById('menu');if(mn&&!mn.hidden)mn.style.maxHeight=Math.max(150,document.getElementById('player').clientHeight-90)+'px'}
+const park=()=>W*(phone?.84:.905);
+function walkTo(x){P.tx=cl(x,32*P.s,W-32*P.s);return new Promise(res=>{if(G.fast||RM){P.x=P.tx;res();return}P.wait.push(res)})}
+function rectOf(el){const a=el.getBoundingClientRect(),w=world.getBoundingClientRect(),z=(w.width/(world.offsetWidth||1))||1;return{l:(a.left-w.left)/z,t:(a.top-w.top)/z,w:a.width/z,h:a.height/z}}
+function camWide(){world.style.transform='translate(0px,0px) scale(1)'}
+function camBox(b){if(!S.cam||RM||!W)return;if(phone)return camWide();const z=cl(Math.min(W*.92/b.w,H*.9/b.h),1,1.4);if(z<1.08)return camWide();const tx=cl(W/2-z*(b.x+b.w/2),W-z*W,0),ty=cl(H/2-z*(b.y+b.h/2),H-z*H,0);world.style.transform=`translate(${tx}px,${ty}px) scale(${z})`}
+
+let last=performance.now();
+function frame(now){
+ const rdt=Math.min(50,now-last);last=now;
+ const vd=frozen?0:rdt*S.rate;vt+=vd;const dt=vd/1000;
+ if(W){
+  P.nk+=((P.near?1.14:1)-P.nk)*Math.min(1,dt*4);
+  const s=P.s*P.nk;
+  const dx=P.tx-P.x,sp=W*.55*dt;
+  if(G.fast||RM||Math.abs(dx)<=sp)P.x=P.tx;else P.x+=Math.sign(dx)*sp;
+  const moving=P.x!==P.tx;
+  if(!moving&&P.wait.length)P.wait.splice(0).forEach(f=>f());
+  if(moving){P.phase+=dt*11;P.leg=Math.sin(P.phase)*18}else if(!frozen)P.leg*=.8;
+  const lg=RM?0:P.leg;
+  legL.setAttribute('transform',`rotate(${lg},-13,-110)`);legR.setAttribute('transform',`rotate(${-lg},13,-110)`);
+  const br=RM?0:Math.sin(vt*.0021)*1.3,bob=moving&&!RM?-Math.abs(Math.sin(P.phase))*3:0;
+  body.setAttribute('transform',`translate(${P.x},${P.y+bob*s}) scale(${s})`);
+  up.setAttribute('transform',`translate(0,${br})`);
+  const tg=P.tgt&&P.mode!=='idle'?P.tgt():null;
+  let tilt=Math.sin(vt*.0011)*1.2;
+  if(P.think)tilt=7;else if(P.listen)tilt=-5+Math.sin(vt*.006)*2;else if(P.talk)tilt=Math.sin(vt*.0045)*3.2;
+  head.setAttribute('transform',`rotate(${RM?0:tilt},0,-232)`);
+  if(vt>P.blink+140)P.blink=vt+2400+Math.random()*2600;
+  const k=vt>=P.blink?.12:1;
+  const lx=P.think?-1.5:tg?Math.sign(tg.x-P.x)*2.2:0,ly=P.think?-2.5:tg&&tg.y<P.y-280*s?-1.2:0;
+  eyes.setAttribute('transform',`translate(${lx},${ly-264*(1-k)}) scale(1,${k})`);
+  brows.setAttribute('transform',`translate(0,${P.listen||P.think?-2.5:0})`);
+  if(P.talk&&!frozen){if(vt>P.mt){mouth.setAttribute('ry',(1.5+Math.random()*5).toFixed(1));P.mt=vt+90+Math.random()*70}}else mouth.setAttribute('ry',1.6);
+  const sy=P.y+(bob+br-205)*s,L={x:P.x-36*s,y:sy},R={x:P.x+36*s,y:sy};
+  let hlT={x:L.x-6*s,y:L.y+80*s},hrT={x:R.x+6*s,y:R.y+80*s},act=null;
+  if(tg){const left=tg.x<P.x,o=left?L:R,ddx=tg.x-o.x,ddy=tg.y-o.y,d=Math.hypot(ddx,ddy)||1,a=Math.min(82*s,d*.6),h={x:o.x+ddx/d*a,y:o.y+ddy/d*a};if(left)hlT=h;else hrT=h;act=left?'l':'r'}
+  else if(P.think)hrT={x:P.x+9*s,y:P.y+(br-222)*s};
+  else if(P.listen)hrT={x:P.x+42*s,y:P.y+(br-250)*s};
+  else if(P.talk&&!RM){const t=vt;hrT={x:R.x+(24+9*Math.sin(t*.0041))*s,y:R.y+(50+13*Math.sin(t*.0032))*s};hlT={x:L.x-(22+8*Math.sin(t*.0036+1.3))*s,y:L.y+(56+11*Math.sin(t*.0027+2))*s}}
+  if(!P.hl){P.hl={...hlT};P.hr={...hrT}}
+  const kk=G.fast?1:1-Math.exp(-dt*(P.mode==='write'?30:12));
+  P.hl.x+=(hlT.x-P.hl.x)*kk;P.hl.y+=(hlT.y-P.hl.y)*kk;P.hr.x+=(hrT.x-P.hr.x)*kk;P.hr.y+=(hrT.y-P.hr.y)*kk;
+  const arm=(p,o,h,side)=>{const mx=(o.x+h.x)/2+side*8*s,my=(o.y+h.y)/2+12*s;p.setAttribute('d',`M${o.x} ${o.y}Q${mx} ${my} ${h.x} ${h.y}`);p.setAttribute('stroke-width',15*s)};
+  arm(armL,L,P.hl,-1);arm(armR,R,P.hr,1);
+  handL.setAttribute('cx',P.hl.x);handL.setAttribute('cy',P.hl.y);handL.setAttribute('r',7*s);
+  handR.setAttribute('cx',P.hr.x);handR.setAttribute('cy',P.hr.y);handR.setAttribute('r',7*s);
+  if(act){const h=act==='l'?P.hl:P.hr,ddx=tg.x-h.x,ddy=tg.y-h.y,d=Math.hypot(ddx,ddy)||1,ex=tg.x-ddx/d*3*s,ey=tg.y-ddy/d*3*s;
+   stick.setAttribute('x1',h.x);stick.setAttribute('y1',h.y);stick.setAttribute('x2',ex);stick.setAttribute('y2',ey);stick.setAttribute('stroke-width',Math.max(2,4*s));stick.style.display='';
+   tip.setAttribute('cx',ex);tip.setAttribute('cy',ey);tip.setAttribute('r',Math.max(2.5,(P.mode==='write'?5:3.5)*s));tip.setAttribute('fill',P.mode==='write'?'#ffffff':'#f6e7c8');tip.style.display=''}
+  else{stick.style.display='none';tip.style.display='none'}
+ }
+ requestAnimationFrame(frame);
+}
+
+/* ---------- speech & subtitles ---------- */
+let sayTok=0;const lineMap=new Map();
+const sleep=ms=>new Promise(res=>{const t0=vt;(function f(){if(G.fast||vt-t0>=ms)res();else requestAnimationFrame(f)})()});
+const waitIdle=()=>new Promise(res=>{const f=()=>G.busy?setTimeout(f,16):res();f()});
+function sentences(t){const a=String(t).replace(/([.!?…]+["“”»«)]*)\s+/g,'$1\u0001').split('\u0001');const out=[];for(let x of a){x=x.trim();if(!x)continue;if(x.length>95){let cur='';for(const q of x.replace(/([,;:])\s+/g,'$1\u0001').split('\u0001')){if(cur&&cur.length+q.length>80){out.push(cur);cur=q}else cur=cur?cur+' '+q:q}if(cur)out.push(cur);continue}if(out.length&&out[out.length-1].length<14)out[out.length-1]+=' '+x;else out.push(x)}return out.length?out:[String(t)]}
+function setCC(t,you){const c=$('cc');c.classList.toggle('you',!!you);cct.textContent=t||'';c.hidden=!S.cc||!t}
+async function say(text){
+ text=String(text||'').trim();if(!text)return;
+ const tok=++sayTok;lastSaid=text;const parts=sentences(text);setCC(parts[0]);
+ if(G.fast)return;
+ P.talk=true;
+ try{
+  if(tts&&S.ton){
+   const lines=parts.map((p,i)=>{const id='l'+tok+'_'+i;lineMap.set(id,p);const o={text:p,id,language:LBASE,rate:S.rate};if(S.voice&&!tts.browser)o.voice=S.voice;return o});
+   if(lineMap.size>400)[...lineMap.keys()].slice(0,200).forEach(k=>lineMap.delete(k));
+   await tts.speak(lines,{rate:S.rate});
+  }else{for(const p of parts){if(G.fast||tok!==sayTok)break;setCC(p);await sleep(Math.max(1300,p.length*62))}}
+ }catch(e){
+  if(e&&e.code==='not_granted'){tts=null;$('snd').hidden=true;$('tonl').hidden=true;$('vrow').hidden=true}
+  if(!G.fast&&tok===sayTok){for(const p of parts){if(G.fast||tok!==sayTok)break;setCC(p);await sleep(Math.max(1000,p.length*50))}}
+ }finally{if(tok===sayTok){P.talk=false;setTimeout(()=>{if(tok===sayTok&&!P.talk&&!listening)setCC('')},2600)}}
+}
+
+/* ---------- board ---------- */
+function clearBoard(){bin.innerHTML='';els={}}
+function clearHl(){bin.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+function fitAll(){
+ bin.style.fontSize='';const inks=[...bin.querySelectorAll('.ink')];inks.forEach(i=>i.style.fontSize='');
+ const av=bin.clientWidth-parseFloat(getComputedStyle(bin).paddingLeft)*2;
+ inks.forEach(i=>{const w=i.offsetWidth;if(w>av){const base=i.parentNode.classList.contains('h')?1.18:1;i.style.fontSize=(base*av/w*.98)+'em'}});
+ if(bin.scrollHeight>bin.clientHeight+1){const f=parseFloat(getComputedStyle(bin).fontSize);bin.style.fontSize=(f*bin.clientHeight/bin.scrollHeight*.97)+'px'}
+}
+function addLine(op){
+ const d=document.createElement('div');d.className='bi'+(op.cl?' '+op.cl:'');
+ const s=document.createElement('span');s.className='ink';s.innerHTML=lineHTML(op.k,op.c);d.appendChild(s);bin.appendChild(d);
+ els[op.w]=d;d._src=op.c;fitAll();return d;
+}
+const standFor=x=>x+95*P.s>W-30*P.s?x-95*P.s:x+95*P.s;
+async function writeEl(d){
+ const ink=d.firstChild;
+ if(G.fast||RM){ink.style.clipPath='none';return}
+ ink.style.clipPath='inset(-30% 100% -30% -10%)';
+ let p=0;const hd=()=>{const q=rectOf(ink);return{x:q.l+p*q.w,y:q.t+q.h*(.55+.18*Math.sin(p*38))}};
+ P.mode='write';P.tgt=hd;P.near=false;
+ await walkTo(standFor(hd().x));
+ const q0=rectOf(ink),D=cl(q0.w/Math.max(1,bin.clientWidth)*2800,600,2800),t0=vt;
+ await new Promise(res=>{(function f(){p=G.fast?1:Math.min(1,(vt-t0)/D);ink.style.clipPath=p>=1?'none':`inset(-30% ${100-p*100}% -30% -10%)`;P.tx=cl(standFor(hd().x),32*P.s,W-32*P.s);if(p>=1)res();else requestAnimationFrame(f)})()});
+}
+async function pointAt(d){
+ if(!d)return;d.classList.add('hl');const ink=d.firstChild;const q=rectOf(ink);P.near=false;
+ let right=q.l+q.w+115*P.s<=W-30*P.s;if(!right&&q.l-115*P.s<30*P.s)right=true;
+ P.mode='point';P.tgt=()=>{const z=rectOf(ink);return{x:z.l+z.w*(right?.82:.18),y:z.t+z.h*.5}};
+ const sx=right?q.l+q.w+115*P.s:q.l-115*P.s;
+ await walkTo(sx);
+ if(G.fast)return;
+ const px=cl(sx,32*P.s,W-32*P.s),s=P.s,bx=Math.min(q.l,px-60*s)-20,by=Math.min(q.t,P.y-300*s)-20,bx2=Math.max(q.l+q.w,px+60*s)+20,by2=Math.max(q.t+q.h,P.y-140*s)+20;
+ camBox({x:bx,y:by,w:bx2-bx,h:by2-by});
+}
+async function runOp(op,inst,o={}){
+ if(op.ask)return handleAsk(op.ask,inst);
+ const tasks=[];
+ if(op.w){const d=addLine(op);if(inst)d.firstChild.style.clipPath='none';else tasks.push(writeEl(d))}
+ if(op.p&&!inst)tasks.push(pointAt(els[op.p]));
+ if(op.say&&!inst&&!o.silent)tasks.push(say(op.say));
+ await Promise.all(tasks);
+}
+
+/* ---------- lesson flow ---------- */
+async function runTask(kind,fn){
+ G.busy=true;G.fast=false;G.abort=false;G.kind=kind;G.t0=vt;ui();
+ let ab=false;
+ try{await fn()}catch(e){console.error(e)}
+ finally{ab=G.abort;G.busy=false;G.fast=false;G.abort=false;G.kind='';frozen=false;
+  if(ab&&kind==='lesson'&&!pending){S.st=Math.max(0,S.st-1);needRebuild=true;partial=true}
+  ui()}
+ return !ab;
+}
+async function titleCard(){clearBoard();$('tcn').textContent=tr('Kapitel {n} von {m}',{n:S.sc+1,m:SC.length});$('tct').textContent=SC[S.sc].n;$('tcard').classList.add('show');walkTo(W*.5);await sleep(TC);$('tcard').classList.remove('show')}
+async function lessonGroup(g,first){
+ clearHl();camWide();P.mode='idle';P.tgt=null;P.near=false;P.think=false;
+ if(first)await titleCard();
+ for(const op of g){if(G.abort)break;await runOp(op,false)}
+}
+async function handleAsk(a,inst){
+ const k=S.sc+'-'+(S.st-1);
+ if(S.solved[k]){for(const o of a.sol)await runOp(o,inst);return}
+ pending={k,a};showQuiz();
+ if(!inst){P.mode='idle';P.tgt=null;camWide();walkTo(park());await say(a.q)}
+}
+function loop(once){if(loopP)return loopP;loopP=(async()=>{let first=true;try{
+ while((playing||(once&&first))&&!pending&&!custom&&!talking&&!listening){first=false;
+  let sc=SC[S.sc];
+  if(S.st>=sc.g.length){if(S.sc>=SC.length-1){finish();break}S.sc++;S.st=0;save();sc=SC[S.sc]}
+  if(tutorBoard||needRebuild)rebuild();
+  const isFirst=S.st===0,g=sc.g[S.st];S.st++;save();ui();
+  const ok=await runTask('lesson',()=>lessonGroup(g,isFirst));
+  if(ok)partial=false;
+  if(!ok||pending||!playing)break;
+  await sleep(500);
+ }}finally{loopP=null;ui()}})();return loopP}
+async function stopAll(){playing=false;frozen=false;G.fast=true;if(G.busy){G.abort=true;try{tts&&tts.stop()}catch(e){}}await waitIdle();if(loopP)await loopP;G.fast=false}
+async function play(){
+ if(listening)return;
+ started=true;poke();
+ if(ended){ended=false;return jumpTo(0,0,true)}
+ if(frozen){frozen=false;try{tts&&tts.resume()}catch(e){}if(G.busy){if(G.kind==='lesson'){playing=true;setStat(runText())}ui();return}}
+ if(G.busy){if(G.kind==='lesson'){playing=true;setStat(runText());ui();return}await stopAll()}
+ if(custom){custom=null;hideQuiz()}
+ talking=false;P.near=false;$('tcard').classList.remove('show');
+ if(tutorBoard||needRebuild)rebuild();
+ playing=true;setStat(runText());ui();if(!pending)loop();
+}
+function pause(){playing=false;if(G.busy&&!frozen){frozen=true;try{tts&&tts.pause()}catch(e){}}if(!talking&&!listening)setStat(tr('pausiert'));ui()}
+const isRun=()=>(playing||G.busy)&&!frozen;
+function toggle(){if(listening)return;isRun()?pause():play()}
+function rebuild(){
+ clearBoard();hideQuiz();pending=null;camWide();P.mode='idle';P.tgt=null;P.near=false;P.think=false;tutorBoard=false;needRebuild=false;
+ const sc=SC[S.sc];
+ for(let j=0;j<S.st;j++){for(const o of sc.g[j]){if(o.ask){const k=S.sc+'-'+j;if(S.solved[k])o.ask.sol.forEach(x=>runOp(x,true));else if(j===S.st-1){pending={k,a:o.ask}}}else runOp(o,true)}}
+ if(!S.st)addLine({w:'intro',k:'t',c:tr('Kapitel {n}: {name}',{n:S.sc+1,name:sc.n}),cl:'h'});
+ showQuiz();walkTo(park());ui();save();
+}
+async function jumpTo(sc,st,auto){
+ const was=playing||auto;cancelTalk();partial=false;await stopAll();custom=null;talking=false;ended=false;$('tcard').classList.remove('show');
+ S.sc=sc;S.st=cl(st,0,SC[sc].g.length);rebuild();
+ if(was){playing=true;started=true;setStat(runText());ui();if(!pending)loop()}else ui();
+}
+async function prevStep(){if(listening)return;const busyL=G.busy&&G.kind==='lesson';const was=playing||busyL;let sc=S.sc,t=S.st-(busyL?2:1);if(t<0){if(sc>0){sc--;t=SC[sc].g.length-1}else t=0}await jumpTo(sc,Math.max(0,t),was)}
+function nextStep(){if(G.busy){G.fast=true;try{tts&&tts.stop()}catch(e){}return}if(pending||custom||listening||talking||playing)return;started=true;if(tutorBoard||needRebuild)rebuild();loop(true)}
+function finish(){playing=false;ended=true;const n=ASKS.filter(k=>S.solved[k]).length;$('tcn').textContent=tr('Ende der Vorlesung');$('tct').textContent=ASKS.length?tr('Geschafft! {n} von {m} Aufgaben gelöst',{n,m:ASKS.length}):tr('Geschafft!');$('tcard').classList.add('show');walkTo(park());ui()}
+
+/* ---------- quiz ---------- */
+function showQuiz(){const q=custom||pending&&pending.a;if(!q){hideQuiz();return}$('quiz').hidden=false;$('pwrap').classList.add('q');$('qlab').textContent=gen(tr(custom?'Übung vom Professor':'Aufgabe: die Vorlesung wartet auf dich'));$('qq').textContent=q.q;$('ans').value='';$('fb').textContent='';$('fb').className='';$('solb').hidden=true;tries=0}
+function hideQuiz(){$('quiz').hidden=true;$('pwrap').classList.remove('q')}
+function evalAns(s){
+ s=String(s).trim().replace(/\s+/g,'');
+ if(DE){if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'')}else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');
+ s=s.replace(/,/g,'.').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/−/g,'-');
+ s=s.replace(/(\d+)!/g,(m,n)=>{let f=1;for(let i=2;i<=+n&&i<200;i++)f*=i;return '('+f+')'});
+ s=s.replace(/\^/g,'**');
+ if(!/^[\d.+\-*/()e]+$/.test(s))return NaN;
+ try{const v=Function('"use strict";return ('+s+')')();return typeof v==='number'?v:NaN}catch(e){return NaN}
+}
+const tolOf=q=>q.tol!=null?q.tol:(Number.isInteger(q.a)?(Math.abs(q.a)>1e12?Math.abs(q.a)*1e-9:1e-9):Math.max(5e-4,Math.abs(q.a)*1e-6));
+async function check(txt){
+ const q=custom||pending&&pending.a;if(!q)return;
+ if(G.busy){if(G.kind==='tutor')cancelTalk();G.fast=true;try{tts&&tts.stop()}catch(e){}await waitIdle()}
+ const v=evalAns(txt),fb=$('fb');
+ if(isFinite(v)&&Math.abs(v-q.a)<=tolOf(q)){addMsg('pr',tr('Richtig!'));return solve(true)}
+ fb.className='no';
+ if(!isFinite(v)){fb.textContent=tr('Das kann ich nicht lesen. Tipp eine Zahl, einen Bruch (1/7), 3^30 oder 10!, oder sag mir deine Antwort.');return}
+ tries++;const msg=tries>=2?tr('Hmm, noch nicht. ')+q.hint:tr(sample?'Nicht ganz. Überleg nochmal in Ruhe, hol dir einen Tipp oder frag mich.':'Nicht ganz. Überleg nochmal in Ruhe oder hol dir einen Tipp.');
+ fb.textContent=msg;if(tries>=2)$('solb').hidden=false;addMsg('pr',msg);
+ await runTask('quiz',()=>say(msg));
+}
+async function solve(right,silent){
+ if(custom){const c=custom;custom=null;hideQuiz();
+  await runTask('sol',async()=>{if(!tutorBoard)needRebuild=true;P.near=false;const d=addLine({w:'cs'+(++lineNo),k:'m',c:c.sol||String(c.a),cl:'y'});const t=[writeEl(d)];if(!silent)t.push(say(tr(right?'Richtig, sehr gut! So sieht der Lösungsweg aus.':'Schau, so geht der Lösungsweg.')));await Promise.all(t)});
+  ui();return}
+ const p=pending;if(!p)return;S.solved[p.k]=1;pending=null;hideQuiz();save();
+ const need=tutorBoard||needRebuild;if(need)rebuild();
+ await runTask('sol',async()=>{if(need){const s=p.a.sol.find(o=>o.say);if(s&&!silent)await say(s.say)}else for(const o of p.a.sol){if(G.abort)break;await runOp(o,false,{silent})}});
+ ui();
+ if(playing){if(loopP)await loopP;loop()}
+}
+async function hint(){const q=custom||pending&&pending.a;if(!q||G.busy)return;$('fb').className='';$('fb').textContent=tr('Tipp: ')+q.hint;addMsg('pr',tr('Tipp: ')+q.hint);await runTask('quiz',()=>say(q.hint))}
+
+/* ---------- tutor conversation ---------- */
+function boardList(){return [...bin.querySelectorAll('.bi')].map((d,i)=>i+': '+String(d._src||'').slice(0,160)).join('\n').slice(0,2400)}
+function cancelTalk(){++talkTok;if(talkAC){try{talkAC.abort()}catch(e){}talkAC=null}}
+function normStep(s){if(!s||typeof s!=='object')return null;const z=parseInt(s.point!=null?s.point:s.zeige,10),w=s.write!=null?s.write:s.schreibe;const o={say:typeof s.say==='string'?s.say.trim().slice(0,700):'',zeige:Number.isInteger(z)&&z>=0?z:null,schreibe:w&&typeof w==='object'&&typeof w.c==='string'&&w.c.trim()?{m:!!w.m,c:w.c.trim().slice(0,180)}:null};return o.say||o.schreibe||o.zeige!=null?o:null}
+/* reads the answer while it streams in: every finished step object can be played at once */
+function parseStream(t,f){
+ t=String(t||'');const i=t.indexOf('"steps"');
+ if(f.wipe==null){const m=(i<0?t:t.slice(0,i)).match(/"(?:newBoard|neueTafel)"\s*:\s*(true|false)/);if(m)f.wipe=m[1]==='true'}
+ if(i<0)return;const j=t.indexOf('[',i);if(j<0)return;
+ let d=0,str=false,es=false,st=-1,n=0;
+ for(let k=j+1;k<t.length;k++){const c=t[k];
+  if(str){if(es)es=false;else if(c==='\\')es=true;else if(c==='"')str=false;continue}
+  if(c==='"')str=true;
+  else if(c==='{'){if(!d)st=k;d++}
+  else if(c==='}'){d--;if(!d&&st>=0){if(n>=f.n){f.n=n+1;let o=null;try{o=normStep(JSON.parse(t.slice(st,k+1)))}catch(e){}if(o&&f.steps.length<8)f.steps.push(o)}n++;st=-1}}
+  else if(c===']'&&!d)break}
+}
+function parseFull(s){s=String(s||'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<=a)return null;try{const v=JSON.parse(s.slice(a,b+1));return v&&typeof v==='object'?v:null}catch(e){return null}}
+function runTutor(f,bub,spoken,my){
+ return runTask('tutor',async()=>{
+  P.mode='idle';P.tgt=null;
+  let items=[...bin.querySelectorAll('.bi')],wiped=false,i=0;
+  while(!G.abort&&my===talkTok){
+   if(frozen&&!G.fast){await new Promise(r=>setTimeout(r,60));continue}
+   if(i>=f.steps.length){if(f.done)break;await new Promise(r=>setTimeout(r,60));continue}
+   const s=f.steps[i];
+   if((s.schreibe||s.zeige!=null)&&f.wipe==null&&!f.done){await new Promise(r=>setTimeout(r,60));continue}
+   i++;P.think=false;
+   clearHl();P.mode='idle';P.tgt=null;
+   const tasks=[];
+   if(f.wipe&&!wiped&&(s.schreibe||s.zeige!=null)){clearBoard();items=[];tutorBoard=true;wiped=true}
+   if(s.schreibe){
+    if(items.length>=11){clearBoard();items=[];tutorBoard=true}
+    if(!tutorBoard)needRebuild=true;
+    P.near=false;camWide();
+    const d=addLine({w:'tu'+(++lineNo),k:s.schreibe.m?'m':'t',c:s.schreibe.c,cl:'t'});items.push(d);tasks.push(writeEl(d));
+   }else if(s.zeige!=null&&items[s.zeige])tasks.push(pointAt(items[s.zeige]));
+   else if(i===1){camWide();P.near=true;tasks.push(walkTo(W*(phone?.5:.6)))}
+   if(s.say){spoken.push(s.say);bub.textContent=spoken.join(' ');bub.hidden=false;const lg=$('log');lg.scrollTop=lg.scrollHeight;tasks.push(say(s.say))}
+   setStat(tr('erklärt …'),true);
+   await Promise.all(tasks);
+  }
+  P.think=false;
+  if(!G.abort)setTimeout(()=>{if(!G.busy)camWide()},1500);
+ });
+}
+async function talk(text,shown,again){
+ text=String(text||'').trim().slice(0,800);if(!text)return;
+ const q=custom||pending&&pending.a;
+ if(!again)addMsg('me',shown||text);started=true;
+ if(q&&/^[\s\d.,+\-*/^!():·×−]+$/.test(text)&&isFinite(evalAns(text))){cancelTalk();resumeFlag=false;$('ans').value=text;return check(text)}
+ if(!q&&(GO.test(text)||text===tr('Mach weiter'))){cancelTalk();resumeFlag=false;talking=false;P.think=false;const a=tr('Gut, weiter geht’s!');addMsg('pr',a);hist.push({role:'user',content:text},{role:'assistant',content:a});hist=hist.slice(-12);setStat(tr('bereit'));if(G.busy&&G.kind!=='lesson')await stopAll();if(isRun())ui();else play();return}
+ cancelTalk();const my=talkTok;
+ const was=playing||resumeFlag;resumeFlag=false;
+ await stopAll();
+ if(my!==talkTok)return;
+ const mid=partial;
+ if(!sample){if(STANDALONE){aiPend={text,shown};addMsg('sys',tr('Damit ich dir antworten kann, verbinde zuerst eine KI.'));setStat(tr('bereit'));ui();aiOpen();return}addMsg('sys',tr(sampleOff?'Gespräche mit mir sind hier ausgeschaltet.':'Für ein Gespräch mit mir öffne die Vorlesung in Claude. Die Vorlesung selbst läuft auch hier.'));ui();return}
+ talking=true;P.near=false;P.think=true;P.listen=false;P.mode='idle';P.tgt=null;camWide();walkTo(W*(phone?.5:.6));setStat(tr('denkt nach …'),true);setCC(tr('Hmm … Moment.'));ui();
+ const sc=SC[S.sc];
+ const ctx=`Now: chapter ${S.sc+1} "${sc.n}", step ${S.st} of ${sc.g.length}.${tutorBoard?' The board currently shows your own explanation.':''}
+Board now (number: content, formulas as LaTeX source):
+${boardList()||'(empty)'}
+You last said: "${lastSaid.slice(0,500)}"
+Open exercise: ${q?`"${q.q}", answer ${q.a}, hint: ${q.hint}`:'none'}`;
+ const msgs=[...hist.slice(-12),{role:'user',content:PROMPT+(figNow==='f'?(DE?'\nOn screen you are a woman, "die Professorin": when you refer to yourself in German, use feminine forms.':'\nOn screen you are a woman.'):'')+'\n\n'+ctx+'\n\nThe student says: "'+text+'"\n\n'+FORMAT}];
+ const f={steps:[],n:0,done:false,wipe:null,full:'',err:null};
+ const ac=talkAC=new AbortController();
+ let req;
+ try{req=sample(msgs,{modelTier:'default',cache:false,signal:ac.signal,onText:({text:t})=>{if(my===talkTok)parseStream(t,f)}})}catch(e){req=Promise.reject(e)}
+ Promise.resolve(req).then(r=>{
+   f.full=String(r&&r.text||'');if(my!==talkTok)return;
+   parseStream(f.full,f);
+   if(f.wipe==null){const v=parseFull(f.full);f.wipe=!!(v&&(v.newBoard===true||v.neueTafel===true))}
+   if(!f.steps.length){const v=parseFull(f.full);if(v&&Array.isArray(v.steps))for(const x of v.steps){const o=normStep(x);if(o&&f.steps.length<8)f.steps.push(o)}
+    if(!f.steps.length&&!v&&f.full.trim())f.steps.push({say:f.full.replace(/[{}"\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,600),zeige:null,schreibe:null})}
+   if(!f.steps.length)f.steps.push({say:tr('Hmm, das habe ich nicht ganz verstanden. Kannst du es nochmal anders sagen?'),zeige:null,schreibe:null});
+  }).catch(e=>{f.err=e||{}}).finally(()=>{f.done=true;if(talkAC===ac)talkAC=null});
+ const bub=renderMsg('pr','');bub.hidden=true;
+ const spoken=[];
+ const commit=cut=>{const t=spoken.join(' ');if(!t){bub.remove();return}S.log.push({who:'pr',text:t.slice(0,1500)});if(S.log.length>40)S.log=S.log.slice(-40);save();hist.push({role:'user',content:text},{role:'assistant',content:t+(cut?' [interrupted]':'')});hist=hist.slice(-12)};
+ const ok=await runTutor(f,bub,spoken,my);
+ if(my!==talkTok||!ok){commit(true);if(my===talkTok){try{ac.abort()}catch(e){}talking=false;P.think=false;setStat(tr('bereit'));ui()}return}
+ commit(false);
+ P.think=false;talking=false;
+ if(!spoken.length&&f.err){setCC('');setStat(tr('bereit'));const c=f.err.code;if(aiCfg){const t=aiErrText(f.err);addMsg('sys',t);if(c==='bad_key'||c==='model'||c==='network')aiOpen(t);ui();return}if(c==='not_granted'){sample=null;sampleOff=true}addMsg('sys',tr(c==='rate_limited'?'Ich brauche kurz eine Pause. Frag mich gleich nochmal.':c==='not_granted'?'Gespräche mit mir sind hier ausgeschaltet.':'Da ist etwas schiefgegangen. Sag es mir bitte nochmal.'));ui();return}
+ setStat(readyText());
+ const res=parseFull(f.full)||{};
+ const action=pick({continue:'continue',repeat:'repeat',chapter:'chapter',weiter:'continue',wiederholen:'repeat',kapitel:'chapter'},res.action)||'none';
+ const kap=parseInt(res.chapter!=null?res.chapter:res.kapitel,10);
+ const quiz=pick({correct:'correct',wrong:'wrong',richtig:'correct',falsch:'wrong'},res.quiz);
+ let auf=null;const Au=res.exercise||res.aufgabe;
+ if(Au&&typeof Au==='object'&&typeof Au.q==='string'&&Au.q.trim()){const a=typeof Au.a==='number'?Au.a:evalAns(String(Au.a));if(isFinite(a))auf={q:Au.q.trim().slice(0,300),a,hint:String(Au.hint||tr('Lies die Aufgabe nochmal genau und überleg dir den ersten Schritt.')).slice(0,300),sol:String(Au.sol||a).slice(0,200)}}
+ if(quiz==='correct'&&q){if(custom===q){custom=null;hideQuiz()}else if(pending&&pending.a===q){await solve(true,true);if(my!==talkTok)return}}
+ else if(quiz==='wrong'&&q){tries++;$('fb').className='no';$('fb').textContent=tr('Noch nicht ganz. Versuch es nochmal.');if(tries>=2)$('solb').hidden=false}
+ if(auf){custom=auf;showQuiz()}
+ if(action==='continue'||(quiz==='correct'&&q&&was&&action==='none'&&!auf))return play();
+ if(action==='repeat'){if(!mid)S.st=Math.max(0,S.st-1);partial=false;rebuild();return play()}
+ if(action==='chapter'&&kap>=1&&kap<=SC.length)return jumpTo(kap-1,0,true);
+ ui();
+}
+
+/* ---------- microphone ---------- */
+let dbuf='',dpart='',silT=0,maxT=0,micWanted=false;
+function micClick(){
+ if(listening){dict.stop().catch(()=>{});return}
+ if(!dict){if(isRun()||talking){cancelTalk();resumeFlag=resumeFlag||playing;talking=false;P.think=false;stopAll().then(()=>{setStat(tr('bereit'));ui()})}$('tq').focus();return}
+ dbuf='';dpart='';micWanted=true;
+ let p;try{p=dict.start()}catch(e){p=Promise.reject(e)}
+ Promise.resolve(p).catch(e=>{micWanted=false;listening=false;talking=false;P.listen=false;hideLive();if(e&&e.code==='not_granted'){dict=null;$('mic2').hidden=true;$('qmic').hidden=true;addMsg('sys',tr('Ohne Mikrofon-Freigabe kannst du mir einfach schreiben.'))}setStat(tr('bereit'));setCC('');ui()});
+ cancelTalk();resumeFlag=resumeFlag||playing;
+ stopAll().then(()=>{if(micWanted){talking=false;P.listen=true;P.think=false;P.mode='idle';P.tgt=null;P.near=false;camWide();walkTo(W*(phone?.5:.6))}ui()});
+ setStat(tr('hört zu …'),true);setCC(tr('Ich höre zu …'),true);ui();
+}
+function armSil(){clearTimeout(silT);if((dbuf+dpart).trim())silT=setTimeout(()=>{if(listening)dict.stop().catch(()=>{})},1700)}
+function showLive(){const t=(dbuf+' '+dpart).trim();let el=$('live');if(!el){el=document.createElement('div');el.id='live';el.className='m me live';$('log').appendChild(el)}el.textContent=t||'…';$('log').scrollTop=$('log').scrollHeight;setCC(t?tr('Du: ')+t:tr('Ich höre zu …'),true)}
+function hideLive(){const el=$('live');if(el)el.remove()}
+function wireDict(d){
+ d.onPartial(({text})=>{dpart=text||'';showLive();armSil()});
+ d.onFinal(({text})=>{dbuf=(dbuf+' '+(text||'')).trim();dpart='';showLive();armSil()});
+ d.onState(({state})=>{const was=listening;listening=state==='listening';
+  if(listening&&!was){clearTimeout(maxT);maxT=setTimeout(()=>{if(listening)d.stop().catch(()=>{})},45000);showLive()}
+  if(!listening&&was){clearTimeout(silT);clearTimeout(maxT);micWanted=false;P.listen=false;const t=(dbuf+' '+dpart).trim();dbuf='';dpart='';hideLive();setStat(tr('bereit'));if(t)talk(t);else setCC('')}
+  ui()});
+}
+
+/* ---------- ui ---------- */
+function setStat(t,live){const s=$('stat');s.textContent=t;s.classList.toggle('live',!!live)}
+function renderMsg(who,text){const d=document.createElement('div');d.className='m '+(who==='me'||who==='pr'?who:'sys');d.textContent=text;const lg=$('log'),lv=$('live');lg.insertBefore(d,lv||null);while(lg.children.length>80)lg.removeChild(lg.firstChild);lg.scrollTop=lg.scrollHeight;return d}
+function addMsg(who,text){text=String(text).slice(0,1500);S.log.push({who,text});if(S.log.length>40)S.log=S.log.slice(-40);renderMsg(who,text);save()}
+function renderChips(){
+ const ch=$('chips');
+ ch.innerHTML=SC.map((s,i)=>{const asks=ASKS.filter(k=>k.startsWith(i+'-'));const done=asks.length&&asks.every(k=>S.solved[k]);return `<button data-i="${i}" class="${i===S.sc?'cur':''} ${done?'done':''}">${i+1}. ${esc(s.n)}</button>`}).join('');
+ const c=ch.querySelector('.cur');if(c&&(c.offsetLeft<ch.scrollLeft||c.offsetLeft+c.offsetWidth>ch.scrollLeft+ch.clientWidth))ch.scrollLeft=c.offsetLeft-16;
+ $('prog').textContent=ASKS.length?tr('{n} von {m} Aufgaben gelöst',{n:ASKS.filter(k=>S.solved[k]).length,m:ASKS.length}):'';
+}
+let lastChip='';
+function ui(){
+ const run=isRun();
+ $('pp').innerHTML=icon(run?'pause':'play');$('pp').setAttribute('aria-label',tr(run?'Pause (K)':'Abspielen (K)'));
+ const tb=$('talkb');tb.classList.toggle('on',listening);tb.innerHTML=icon(listening?'stop':'mic')+'<span>'+tr(listening?'Fertig':run?'Stopp & fragen':'Sprechen')+'</span>';
+ const m2=$('mic2');m2.classList.toggle('on',listening);m2.innerHTML=icon(listening?'stop':'mic');
+ const qm=$('qmic');qm.classList.toggle('on',listening);qm.innerHTML=icon(listening?'stop':'mic')+tr(listening?'Fertig':'Antwort sagen');
+ const big=$('big'),show=!run&&!pending&&!custom&&!listening&&!talking;
+ big.hidden=!show;
+ if(show){if(!started||ended){big.className='start';$('bigl').textContent=ended?tr('Nochmal von vorne'):(S.sc||S.st)?tr('Fortsetzen: Kapitel {n}',{n:S.sc+1}):tr('Vorlesung starten')}else{big.className='cont';$('bigl').textContent=tr('Weiter mit der Vorlesung')}}
+ $('snd').innerHTML=icon(S.ton?'vol':'mute');
+ $('spd').textContent=numTxt(S.rate)+'×';
+ $('chap').textContent=tr('Kapitel {n}/{m} · {name}',{n:S.sc+1,m:SC.length,name:SC[S.sc].n});
+ const ck=S.sc+'|'+Object.keys(S.solved).length;if(lastChip!==ck){lastChip=ck;renderChips()}
+ if(!playing||listening||talking)poke();
+ updTime();
+}
+function chapStart(i){let t=0;for(let j=0;j<i;j++)t+=CD[j];return t}
+function elapsed(){let t=chapStart(S.sc);const g=SC[S.sc].g;if(S.st>0)t+=TC;for(let j=0;j<S.st-1;j++)t+=est(g[j]);if(S.st>0){const e=est(g[S.st-1]);t+=G.busy&&G.kind==='lesson'?Math.min(e,vt-G.t0):e}return t}
+function updTime(){const e=elapsed();$('time').textContent=fmt(e)+' / '+fmt(TOT);const segs=$('tl').children;for(let i=0;i<segs.length;i++){const f=i<S.sc?1:i>S.sc?0:cl((e-chapStart(i))/CD[i],0,1);segs[i].firstChild.style.width=(f*100)+'%'}}
+function buildTL(){$('tl').innerHTML=SC.map((s,i)=>`<i data-i="${i}" style="flex-grow:${CD[i]}" title="${i+1}. ${esc(s.n)}"><b></b></i>`).join('')}
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}},300)}
+const COARSE=matchMedia('(pointer: coarse)');
+const readyText=()=>tr(!dict?'bereit: schreib mir einfach':COARSE.matches?'bereit: Mikro antippen und antworten':'bereit: Leertaste drücken und antworten');
+const runText=()=>tr(!sample?'Vorlesung läuft':COARSE.matches?'Vorlesung läuft · Mikro antippen zum Unterbrechen':'Vorlesung läuft · Leertaste zum Unterbrechen');
+let hudT=0;function poke(){player.classList.remove('idle');clearTimeout(hudT);hudT=setTimeout(()=>{if(isRun()&&G.kind==='lesson'&&!talking&&$('menu').hidden&&!listening&&!COARSE.matches&&!$('hud').matches(':hover'))player.classList.add('idle');else if(isRun())poke()},2800)}
+function fsToggle(){const w=$('pwrap');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(w.classList.contains('ffs')){w.classList.remove('ffs');return}let p;try{p=w.requestFullscreen()}catch(e){p=Promise.reject(e)}Promise.resolve(p).catch(()=>w.classList.add('ffs'))}
+
+/* ---------- events ---------- */
+$('prev').innerHTML=icon('prev');$('nxt').innerHTML=icon('next');$('fs').innerHTML=icon('fs');
+$('rates').insertAdjacentHTML('beforeend',RATES.map(x=>`<button data-r="${x}">${numTxt(x)}×</button>`).join(''));
+const syncMenu=()=>{$('menu').style.maxHeight=Math.max(150,$('player').clientHeight-90)+'px';$('rates').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===S.rate));$('ccx').checked=S.cc;$('camx').checked=S.cam;$('tonx').checked=S.ton;const vo=$('voice'),vv=tts&&tts.browser?S.bv:S.voice;vo.value=vv;if(vo.value!==vv)vo.value=''};
+$('pp').addEventListener('click',toggle);
+$('big').addEventListener('click',play);
+$('prev').addEventListener('click',prevStep);
+$('nxt').addEventListener('click',nextStep);
+$('snd').addEventListener('click',()=>{S.ton=!S.ton;if(!S.ton)try{tts&&tts.stop()}catch(e){}syncMenu();ui();save()});
+$('talkb').addEventListener('click',micClick);
+$('mic2').addEventListener('click',micClick);
+$('qmic').addEventListener('click',micClick);
+$('fs').addEventListener('click',fsToggle);
+$('spd').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;syncMenu()});
+$('rates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rate=+b.dataset.r;try{tts&&tts.setRate&&tts.setRate(S.rate)}catch(err){}syncMenu();ui();save()});
+$('voice').addEventListener('change',e=>{const v=e.target.value;
+ if(tts&&tts.browser){S.bv=v;const x=v&&tts.voices?tts.voices().find(o=>o.id===v):null;if(x&&x.sex)S.fig=x.sex}
+ else{S.voice=v;const r=S.vfig[v||'std'];if(r)S.fig=r}
+ teach();teachSave();hello()});
+$('figrow').addEventListener('click',e=>{const b=e.target.closest('button[data-fig]');if(!b)return;const k=b.dataset.fig==='f'?'f':'m';S.fig=k;
+ if(tts&&tts.browser&&S.bv&&tts.voices){const x=tts.voices().find(o=>o.id===S.bv);if(x&&x.sex&&x.sex!==k){S.bv='';$('voice').value=''}}
+ if(tts&&!tts.browser)S.vfig[S.voice||'std']=k;
+ teach();teachSave();hello()});
+$('ccx').addEventListener('change',e=>{S.cc=e.target.checked;if(!S.cc)$('cc').hidden=true;save()});
+$('camx').addEventListener('change',e=>{S.cam=e.target.checked;if(!S.cam)camWide();save()});
+$('tonx').addEventListener('change',e=>{S.ton=e.target.checked;if(!S.ton)try{tts&&tts.stop()}catch(err){}ui();save()});
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#spd'))$('menu').hidden=true});
+let tapShow=false;
+world.addEventListener('click',()=>{if(tapShow){tapShow=false;return}toggle()});
+player.addEventListener('pointermove',poke);player.addEventListener('pointerdown',e=>{tapShow=e.pointerType!=='mouse'&&player.classList.contains('idle');poke()},true);
+$('tl').addEventListener('click',e=>{const seg=e.target.closest('i');if(!seg)return;const i=+seg.dataset.i,rc=seg.getBoundingClientRect(),f=cl((e.clientX-rc.left)/rc.width,0,1),g=SC[i].g,target=f*CD[i];let acc=TC,st=0;for(let j=0;j<g.length;j++){if(acc+est(g[j])/2>target)break;acc+=est(g[j]);st=j+1}jumpTo(i,st)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jumpTo(+b.dataset.i,0,true)});
+$('af').addEventListener('submit',e=>{e.preventDefault();const v=$('ans').value.trim();if(v){addMsg('me',v);check(v)}});
+$('hintb').addEventListener('click',hint);
+$('helpb').addEventListener('click',()=>talk(tr('Ich komme bei der Aufgabe nicht weiter. Kannst du mir Schritt für Schritt helfen, ohne gleich die Lösung zu verraten?'),tr('Erklär mir bitte die Aufgabe.')));
+$('solb').addEventListener('click',()=>solve(false));
+$('tq').addEventListener('input',()=>{if($('tq').value.trim()&&isRun()&&!listening)pause()});
+$('tf').addEventListener('submit',e=>{e.preventDefault();const v=$('tq').value.trim();if(!v)return;$('tq').value='';started=true;talk(v)});
+const SUG=['Erklär das nochmal einfacher','Warum ist das so?','Zeig mir ein Beispiel','Gib mir eine Übungsaufgabe','Wie hängt das zusammen?','Mach weiter'].map(x=>tr(x));
+$('sugg').innerHTML=SUG.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){started=true;talk(b.textContent)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.detail>0)b.blur()},true);
+addEventListener('keydown',e=>{
+ if($('aidlg').open)return;
+ const tg=e.target;
+ if(tg.closest&&tg.closest('input,textarea,select')){if(e.key===' '&&tg.type==='text'&&!tg.value&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();micClick()}else if(e.key==='Escape')tg.blur();return}
+ if(tg.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;
+ if(k===' '||k==='m'||k==='M'){e.preventDefault();if(!e.repeat)micClick()}
+ else if(k==='k'||k==='K'){e.preventDefault();toggle()}
+ else if(k==='ArrowRight'){e.preventDefault();nextStep()}
+ else if(k==='ArrowLeft'){e.preventDefault();prevStep()}
+ else if(k==='f'||k==='F'){e.preventDefault();fsToggle()}
+ else if(k==='Escape'){$('pwrap').classList.remove('ffs');$('menu').hidden=true}
+ else if(k==='c'||k==='C'){S.cc=!S.cc;syncMenu();if(!S.cc)$('cc').hidden=true;save()}
+ poke();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&isRun()&&!listening)pause()});
+const ro=new ResizeObserver(()=>layout());ro.observe(world);
+
+function start(d){
+ translateDom();
+ let sv=d&&d.S;
+ if(!sv){try{sv=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}}
+ if(sv&&typeof sv==='object'){S.sc=cl(sv.sc|0,0,SC.length-1);S.st=cl(sv.st|0,0,SC[S.sc].g.length);S.solved=sv.solved&&typeof sv.solved==='object'?sv.solved:{};S.ton=sv.ton!==false;S.rate=RATES.includes(sv.rate)?sv.rate:1;S.voice=typeof sv.voice==='string'?sv.voice:'';S.fig=sv.fig==='m'||sv.fig==='f'?sv.fig:'';S.bv=typeof sv.bv==='string'?sv.bv.slice(0,300):'';S.vfig=vfigOk(sv.vfig);S.cc=sv.cc!==false;S.cam=sv.cam!==false;S.log=Array.isArray(sv.log)?sv.log.filter(m=>m&&typeof m.text==='string'&&typeof m.who==='string').slice(-40):[]}
+ if(!S.fig){try{const g=JSON.parse(localStorage.getItem('prof:teach')||'null');if(g&&typeof g==='object'){if(g.fig==='m'||g.fig==='f')S.fig=g.fig;if(!S.bv&&typeof g.bv==='string')S.bv=g.bv.slice(0,300);if(!Object.keys(S.vfig).length)S.vfig=vfigOk(g.vfig)}}catch(e){}}
+ teach();
+ S.log.forEach(m=>renderMsg(m.who,m.text));
+ hist=[];for(const m of S.log){if(m.who==='me'){if(hist.length&&hist[hist.length-1].role==='user')hist[hist.length-1].content+='\n'+m.text;else hist.push({role:'user',content:m.text})}else if(m.who==='pr'&&hist.length&&hist[hist.length-1].role==='user')hist.push({role:'assistant',content:m.text})}
+ if(hist.length&&hist[hist.length-1].role==='user')hist.pop();hist=hist.slice(-12);while(hist.length&&hist[0].role!=='user')hist.shift();
+ if(!S.log.length)renderMsg('sys',tr(!TALK_OK?'Ich halte die Vorlesung und prüfe deine Antworten. Willst du mich unterbrechen und mit mir reden? Dann verbinde unten eine KI: Gemini, ChatGPT, Claude oder eine andere.':COARSE.matches?'Unterbrich mich jederzeit: Tipp auf den gelben Mikro-Knopf und rede einfach. Ich erkläre es dir an der Tafel, und wir reden so lange, bis es sitzt.':'Unterbrich mich jederzeit: Leertaste oder gelber Knopf, dann einfach reden. Ich erkläre es dir an der Tafel, und wir reden so lange, bis es sitzt.'));
+ layout();buildTL();syncMenu();rebuild();ui();setInterval(updTime,250);requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+function enableTTS(x){tts=x;$('snd').hidden=false;$('tonl').hidden=false;$('vrow').hidden=!!x.browser;try{x.onLine(({id})=>{const p=lineMap.get(id);if(p)setCC(p)})}catch(e){}
+ if(x.browser&&x.voices){bvList();try{x.onVoices(()=>{if(tts===x)bvList()})}catch(e){}}else teach();ui()}
+function enableDict(d){dict=d;$('mic2').hidden=false;$('qmic').hidden=false;try{wireDict(d)}catch(e){}if(!talking&&!listening&&!isRun())setStat(readyText());ui()}
+function noTalk(){sample=null;$('sugg').hidden=true}
+
+/* ---------- connect your own AI (pages outside Claude) ---------- */
+function aiErrText(e,c){
+ c=c||aiCfg;const n=aiName(c)||tr('Die KI'),code=e&&e.code,d=e&&e.message?' ('+String(e.message).slice(0,240)+')':'';
+ if(code==='bad_key')return tr('{name} hat den Schlüssel abgelehnt. Prüf ihn bitte.',{name:n})+d;
+ if(code==='model')return tr('Das Modell „{model}“ gibt es bei {name} nicht, oder dein Schlüssel darf es nicht nutzen. Lade die Liste und wähl ein anderes.',{model:c?c.model:'',name:n})+d;
+ if(code==='rate_limited')return tr('{name} meldet zu viele Anfragen oder kein Guthaben. Warte kurz oder schau in dein Konto dort.',{name:n})+d;
+ if(code==='network')return tr('Ich komme nicht zu {name} durch. Bist du online? Bei einem eigenen Dienst: Stimmt die Adresse, und erlaubt er Aufrufe aus dem Browser (CORS)?',{name:n});
+ if(code==='refused')return tr('{name} wollte darauf nicht antworten.',{name:n});
+ return tr('{name} meldet einen Fehler.',{name:n})+d;
+}
+function aiBar(){if(!STANDALONE)return;$('aibar').hidden=false;$('aist').textContent=aiCfg?tr('Deine KI: {name} · {model}',{name:aiName(aiCfg),model:aiCfg.model}):tr('Für Gespräche: KI verbinden');$('aib').textContent=tr(aiCfg?'Ändern':'KI verbinden')}
+function aiUse(c){aiCfg=c;sample=aiSample(c);sampleOff=false;$('sugg').hidden=false;if(!dict){const bd=browserDictation();if(bd)enableDict(bd)}aiBar();if(!talking&&!listening&&!isRun())setStat(readyText());ui()}
+function aiOff(){aiForget();aiCfg=null;aiPend=null;noTalk();if(dict&&dict.browser){try{dict.stop()}catch(e){}dict=null;$('mic2').hidden=true;$('qmic').hidden=true}aiBar();try{$('aidlg').close()}catch(e){}addMsg('sys',tr('KI getrennt. Dein Schlüssel ist von diesem Gerät gelöscht.'));setStat(tr('bereit'));ui()}
+function aiMsg(t,k){const m=$('aimsg');m.textContent=t||'';m.className=k||''}
+function aiFill(p,c){
+ const d=AIP[p]||AIP.gemini,same=!!(c&&c.p===p);
+ $('aiprov').value=p;$('aibasel').hidden=p!=='custom';$('aibase').value=same?c.base:(d.b||'');
+ $('aikeyt').textContent=tr(p==='custom'?'API-Schlüssel (falls nötig)':'API-Schlüssel');
+ const kl=$('aikeyl');kl.hidden=!d.k;if(d.k)kl.href=d.k;
+ $('aimodel').value=same?c.model:d.m;$('aimodel').placeholder=p==='custom'?'llama3.2':'';$('aimodels').innerHTML='';
+ $('aikey').value=same?(c.key||''):'';aiMsg('');
+}
+function aiOpen(msg){
+ const dl=$('aidlg'),c=aiCfg||aiLoad();
+ aiFill(c&&AIP[c.p]?c.p:'gemini',c);$('airem').checked=!!(c&&c.rem);$('aioff').hidden=!aiCfg;if(msg)aiMsg(msg,'err');
+ if(isRun())pause();
+ if(!dl.open){try{dl.showModal()}catch(e){dl.setAttribute('open','')}}
+ setTimeout(()=>{const k=$('aikey');(k.value||$('aiprov').value==='custom'?$('aigo'):k).focus()},30);
+}
+async function aiConnect(){
+ const p=$('aiprov').value,d=AIP[p]||AIP.gemini;
+ const c={p,key:$('aikey').value.trim(),model:$('aimodel').value.trim()||d.m,base:p==='custom'?$('aibase').value.trim():(d.b||''),rem:$('airem').checked};
+ if(p!=='custom'&&!c.key){aiMsg(tr('Bitte gib deinen API-Schlüssel ein.'),'err');$('aikey').focus();return}
+ if(p==='custom'&&!/^https?:\/\//i.test(c.base)){aiMsg(tr('Bitte gib die Adresse des Dienstes ein, zum Beispiel http://localhost:11434/v1'),'err');$('aibase').focus();return}
+ if(!c.model){aiMsg(tr('Bitte gib ein Modell an.'),'err');$('aimodel').focus();return}
+ const go=$('aigo');go.disabled=true;aiMsg(tr('Ich teste die Verbindung …'));
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);
+ try{
+  const r=await aiSample(c)([{role:'user',content:'Connection test. Reply only with this JSON: {"ok":true}'}],{signal:ac.signal});
+  if(!r||!String(r.text||'').trim())throw {code:'failed',message:tr('leere Antwort')};
+  const q=aiPend;aiPend=null;
+  aiStore(c);aiUse(c);$('aidlg').close();
+  addMsg('sys',tr('Verbunden mit {name} ({model}). Unterbrich mich jederzeit und frag mich, was du willst.',{name:aiName(c),model:c.model}));
+  if(q)talk(q.text,q.shown,true);
+ }catch(e){aiMsg(e&&e.name==='AbortError'?tr('Nach 60 Sekunden kam keine Antwort. Versuch es nochmal oder nimm ein schnelleres Modell.'):aiErrText(e,c),'err')}
+ finally{clearTimeout(to);go.disabled=false}
+}
+async function aiList(){
+ const p=$('aiprov').value,d=AIP[p]||AIP.gemini;
+ const c={p,key:$('aikey').value.trim(),base:p==='custom'?$('aibase').value.trim():(d.b||''),model:''};
+ if(p!=='custom'&&p!=='openrouter'&&!c.key){aiMsg(tr('Für die Liste brauche ich zuerst deinen API-Schlüssel.'),'err');$('aikey').focus();return}
+ const b=$('ailist');b.disabled=true;aiMsg(tr('Lade die Modelle …'));
+ try{const ids=await aiModelList(c);$('aimodels').innerHTML=ids.map(x=>`<option value="${esc(x)}"></option>`).join('');aiMsg(ids.length?tr('{n} Modelle gefunden: Tipp ins Feld „Modell“ und wähl eines aus.',{n:ids.length}):tr('Keine Modelle gefunden.'),ids.length?'ok':'err')}
+ catch(e){aiMsg(aiErrText(e,c),'err')}
+ finally{b.disabled=false}
+}
+
+(()=>{
+ const c=window.claude;
+ if(IN_CLAUDE){
+  c.use('tts').then(x=>{if(x)enableTTS(x)}).catch(()=>{});
+  c.use('sample').then(x=>{if(x)sample=x;else{sampleOff=true;noTalk()}}).catch(()=>{sampleOff=true;noTalk()});
+  c.use('dictation').then(d=>{if(d)enableDict(d)}).catch(()=>{});
+  return;
+ }
+ const bt=browserTTS();if(bt)enableTTS(bt);
+ if(CAN_COMPLETE){sample=completeAdapter(c.complete.bind(c));const bd=browserDictation();if(bd)enableDict(bd);return}
+ /* a plain page: the lecture runs on its own; talking needs the student's own AI */
+ $('aim').hidden=false;
+ if(aiReady(AI0))aiUse(AI0);else{noTalk();aiBar()}
+ $('aim').addEventListener('click',()=>{$('menu').hidden=true;aiOpen()});
+ $('aib').addEventListener('click',()=>aiOpen());
+ $('aiprov').addEventListener('change',e=>aiFill(e.target.value,aiCfg||aiLoad()));
+ $('aiform').addEventListener('submit',e=>{e.preventDefault();aiConnect()});
+ $('aiclose').addEventListener('click',()=>{aiPend=null;$('aidlg').close()});
+ $('aidlg').addEventListener('cancel',()=>{aiPend=null});
+ $('aioff').addEventListener('click',aiOff);
+ $('ailist').addEventListener('click',aiList);
+})();
+if(window.__playerMode){const b=$('ldh');b.hidden=false;b.addEventListener('click',()=>{try{localStorage.removeItem(PKEY)}catch(e){}location.href=location.pathname})}
+}
+
+/* ---------- player: load a lecture that any AI wrote (pasted text, a file, or ?lecture=URL) ---------- */
+const LDL=String((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
+const LDT={
+ de:{t:'Professor an der Tafel',lead:'Ein gezeichneter Professor oder eine Professorin hält dir eine Vorlesung an der Kreidetafel, schreibt, zeigt mit dem Zeigestock, spricht und stellt dir Aufgaben. Die Vorlesung schreibt dir jede KI, zum Beispiel ChatGPT, Gemini oder Claude.',
+  s1:'Prompt kopieren',s1p:'Er erklärt der KI genau, wie die Vorlesung aufgebaut sein muss.',copy:'Prompt kopieren',copied:'Kopiert!',copyFail:'Kopieren ging nicht. Markiere den Prompt unten und kopiere ihn selbst.',show:'Prompt ansehen',hide:'Prompt ausblenden',
+  s2:'Bei deiner KI einfügen',s2p:'Öffne ChatGPT, Gemini, Claude, Copilot oder eine andere KI. Füge den Prompt ein und häng dein Skript, deine Folien oder Notizen an, oder nenn einfach ein Thema.',
+  s3:'Antwort hier einfügen',paste:'Antwort der KI hier einfügen. Der JSON-Teil reicht, Text drumherum stört nicht.',go:'Vorlesung starten',file:'Datei öffnen',
+  s3p:'Du kannst auch eine .json-Datei hierher ziehen. Kam die Antwort in mehreren Teilen, füge alle Teile untereinander ein.',
+  ex:'Oder schau dir zuerst ein Beispiel an:',note:'Alles bleibt in deinem Browser. Willst du unterbrechen und Fragen stellen, verbindest du im Player deine KI, zum Beispiel mit einem kostenlosen Gemini-Schlüssel.',gh:'Anleitung und Quellcode auf GitHub',
+  empty:'Füge zuerst die Antwort deiner KI ein.',none:'Darin finde ich keine Vorlesung (kein JSON). Füge die ganze Antwort der KI ein.',cut:'Die Antwort ist unvollständig, sie wurde wohl abgeschnitten. Schreib der KI „next“ und füge danach alle Teile zusammen hier ein.',
+  bad:'Das JSON ist fehlerhaft: {m}',near:'Ungefähr hier: {s}',noCh:'In der Antwort sind keine Kapitel. Hat die KI das Format aus dem Prompt benutzt?',noSteps:'Kein Kapitel hat abspielbare Schritte.',
+  loadFail:'Laden fehlgeschlagen: {m}',fileFail:'Die Datei konnte ich nicht lesen.',crash:'Diese Vorlesung konnte ich nicht abspielen: {m}',title:'Vorlesung'},
+ en:{t:'Professor at the chalkboard',lead:'A drawn professor, a man or a woman as you like, gives you a lecture at a chalkboard: writes, points with a stick, speaks and sets you exercises. Any AI can write the lecture for you, for example ChatGPT, Gemini or Claude.',
+  s1:'Copy the prompt',s1p:'It tells the AI exactly how the lecture has to be built.',copy:'Copy prompt',copied:'Copied!',copyFail:'Copying did not work. Select the prompt below and copy it yourself.',show:'Show prompt',hide:'Hide prompt',
+  s2:'Paste it into your AI',s2p:'Open ChatGPT, Gemini, Claude, Copilot or another AI. Paste the prompt and attach your script, slides or notes, or just name a topic.',
+  s3:'Paste the answer here',paste:'Paste the AI\'s answer here. The JSON part is enough; text around it is fine.',go:'Start the lecture',file:'Open a file',
+  s3p:'You can also drop a .json file here. If the answer came in several parts, paste all parts one below the other.',
+  ex:'Or look at an example first:',note:'Everything stays in your browser. To interrupt the professor and talk, connect your AI in the player, for example with a free Gemini key.',gh:'Guide and source code on GitHub',
+  empty:'Paste your AI\'s answer first.',none:'I can\'t find a lecture in it (no JSON). Paste the AI\'s whole answer.',cut:'The answer is incomplete; it was probably cut off. Write "next" to the AI, then paste all parts here together.',
+  bad:'The JSON has an error: {m}',near:'Around here: {s}',noCh:'The answer has no chapters. Did the AI use the format from the prompt?',noSteps:'No chapter has playable steps.',
+  loadFail:'Loading failed: {m}',fileFail:'I could not read the file.',crash:'I could not play this lecture: {m}',title:'Lecture'}
+}[LDL];
+const ldT=(k,v)=>String(LDT[k]||k).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
+const ldEl=i=>document.getElementById(i);
+/* next top-level JSON value in s from position i: {a,b} (b=-1 if it never closes) */
+function ldScan(s,i){
+ for(;i<s.length;i++){const c=s[i];if(c!=='{'&&c!=='[')continue;let d=0,str=false,es=false;
+  for(let k=i;k<s.length;k++){const x=s[k];if(str){if(es)es=false;else if(x==='\\')es=true;else if(x==='"')str=false;continue}
+   if(x==='"')str=true;else if(x==='{'||x==='[')d++;else if(x==='}'||x===']'){d--;if(!d)return {a:i,b:k+1}}}
+  return {a:i,b:-1}}
+ return null;
+}
+/* forgive what AIs often get wrong: comments and trailing commas (outside strings) */
+function ldLoosen(s){
+ const pass=(s,f)=>{let o='',str=false,es=false;for(let i=0;i<s.length;i++){const c=s[i];if(str){o+=c;if(es)es=false;else if(c==='\\')es=true;else if(c==='"')str=false;continue}if(c==='"'){str=true;o+=c;continue}const r=f(s,i,c);if(r==null)o+=c;else{o+=r.o;i=r.i}}return o};
+ s=pass(s,(s,i,c)=>{if(c==='/'&&s[i+1]==='/'){const e=s.indexOf('\n',i);return {o:'\n',i:e<0?s.length:e}}if(c==='/'&&s[i+1]==='*'){const e=s.indexOf('*/',i+2);return {o:' ',i:e<0?s.length:e+1}}return null});
+ return pass(s,(s,i,c)=>{if(c!==',')return null;let j=i+1;while(j<s.length&&/\s/.test(s[j]))j++;return s[j]==='}'||s[j]===']'?{o:'',i}:null});
+}
+const ldLooks=t=>/"(chapters|steps)"\s*:/.test(t);
+function ldValues(s){
+ const out=[];let i=0,bad=null;
+ for(;;){const r=ldScan(s,i);if(!r)break;
+  if(r.b<0){if(ldLooks(s.slice(r.a)))throw {k:'cut'};i=r.a+1;continue}
+  const t=s.slice(r.a,r.b);let v,err=null;
+  try{v=JSON.parse(t)}catch(e){err=e;try{v=JSON.parse(ldLoosen(t))}catch(e2){}}
+  if(v===undefined){if(ldLooks(t)&&!bad)bad={k:'bad',e:err,t};i=r.b;continue}
+  if(v&&typeof v==='object')out.push(v);i=r.b}
+ if(!out.length&&bad)throw bad;
+ return out;
+}
+function ldParse(text){
+ text=String(text||'').replace(/^\uFEFF/,'');
+ const fences=[...text.matchAll(/```[^\n`]*\n([\s\S]*?)```/g)].map(m=>m[1]);
+ let vals=[];for(const f of fences)vals.push(...ldValues(f));
+ if(!vals.length)vals=ldValues(text);
+ if(!vals.length)throw {k:'none'};
+ const isCh=c=>c&&typeof c==='object'&&!Array.isArray(c)&&Array.isArray(c.steps);
+ let lec=null;const pre=[];
+ const add=c=>{if(lec)lec.chapters.push(c);else pre.push(c)};
+ for(let v of vals){
+  if(v&&!Array.isArray(v)&&v.lecture&&typeof v.lecture==='object')v=v.lecture;
+  if(Array.isArray(v)){v.filter(isCh).forEach(add);continue}
+  if(Array.isArray(v.chapters)){if(!lec)lec=Object.assign({},v,{chapters:pre.splice(0).concat(v.chapters)});else lec.chapters.push(...v.chapters);continue}
+  if(isCh(v))add(v);
+ }
+ if(!lec)lec={title:String(pre[0]&&pre[0].title||ldT('title')),chapters:pre};
+ if(typeof lec.title!=='string'||!lec.title.trim())lec.title=ldT('title');
+ return lec;
+}
+function ldCheck(lec){
+ if(!lec||!Array.isArray(lec.chapters)||!lec.chapters.length)return ldT('noCh');
+ const ok=o=>o&&typeof o==='object'&&['heading','write','math','point','quiz','say'].some(k=>k in o);
+ const n=lec.chapters.reduce((t,c)=>t+(c&&Array.isArray(c.steps)?c.steps.reduce((u,st)=>u+(Array.isArray(st)?st:[st]).filter(ok).length,0):0),0);
+ return n?'':ldT('noSteps');
+}
+function ldErr(e){
+ if(e&&e.k==='cut')return ldT('cut');
+ if(e&&e.k==='none')return ldT('none');
+ if(e&&e.k==='bad'){const m=String(e.e&&e.e.message||e.e||'');const p=+((m.match(/position (\d+)/)||[])[1]);let s=ldT('bad',{m});if(isFinite(p)&&e.t){const a=Math.max(0,p-70);s+='\n'+ldT('near',{s:'…'+e.t.slice(a,p)+' ⟵ '+e.t.slice(p,p+25)+'…'})}return s}
+ return String(e&&e.message||e);
+}
+function ldMsg(t){const m=ldEl('ldMsg');m.textContent=t||'';m.hidden=!t}
+function ldBoot(lec,save){
+ if(save){try{localStorage.setItem(PKEY,JSON.stringify(lec))}catch(e){}}
+ ldEl('loader').hidden=true;document.body.classList.remove('ldopen');window.__playerMode=true;
+ try{bootLecture(lec)}catch(e){try{localStorage.removeItem(PKEY);sessionStorage.setItem('prof:player:err',ldT('crash',{m:String(e&&e.message||e)}))}catch(x){}location.href=location.pathname}
+}
+function ldFrom(text,save){
+ if(!String(text||'').trim()){ldMsg(ldT('empty'));return}
+ let lec;try{lec=ldParse(text)}catch(e){ldMsg(ldErr(e));return}
+ const bad=ldCheck(lec);if(bad){ldMsg(bad);return}
+ ldMsg('');ldBoot(lec,save);
+}
+function ldOpen(msg){
+ const L=ldEl('loader');document.documentElement.lang=LDL;
+ L.querySelectorAll('[data-t]').forEach(el=>{el.textContent=ldT(el.dataset.t)});
+ L.querySelectorAll('[data-tp]').forEach(el=>{el.placeholder=ldT(el.dataset.tp)});
+ document.title=ldT('t');
+ ldEl('ldPrompt').textContent=ANY_AI_PROMPT;
+ if(location.protocol==='file:')ldEl('ldEx').hidden=true;
+ let m=msg||'';try{m=m||sessionStorage.getItem('prof:player:err')||'';sessionStorage.removeItem('prof:player:err')}catch(e){}
+ ldMsg(m);L.hidden=false;document.body.classList.add('ldopen');
+ if(L.dataset.wired)return;L.dataset.wired='1';
+ const copy=ldEl('ldCopy');
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ANY_AI_PROMPT);copy.textContent=ldT('copied');setTimeout(()=>{copy.textContent=ldT('copy')},2200)}catch(e){const p=ldEl('ldPrompt');p.hidden=false;ldEl('ldShow').textContent=ldT('hide');ldEl('ldShow').setAttribute('aria-expanded','true');try{const r=document.createRange();r.selectNodeContents(p);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}catch(x){}ldMsg(ldT('copyFail'))}});
+ ldEl('ldShow').addEventListener('click',e=>{const p=ldEl('ldPrompt');p.hidden=!p.hidden;e.currentTarget.textContent=ldT(p.hidden?'show':'hide');e.currentTarget.setAttribute('aria-expanded',String(!p.hidden))});
+ ldEl('ldGo').addEventListener('click',()=>ldFrom(ldEl('ldText').value,true));
+ const readFile=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{ldEl('ldText').value=String(r.result||'');ldFrom(r.result,true)};r.onerror=()=>ldMsg(ldT('fileFail'));r.readAsText(f)};
+ ldEl('ldFile').addEventListener('change',e=>{readFile(e.target.files&&e.target.files[0]);e.target.value=''});
+ L.addEventListener('dragover',e=>{e.preventDefault();L.classList.add('drag')});
+ L.addEventListener('dragleave',e=>{if(!e.relatedTarget||!L.contains(e.relatedTarget))L.classList.remove('drag')});
+ L.addEventListener('drop',e=>{e.preventDefault();L.classList.remove('drag');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)readFile(f);else{const t=e.dataTransfer&&e.dataTransfer.getData('text');if(t){ldEl('ldText').value=t;ldFrom(t,true)}}});
+ L.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{location.href=location.pathname+'?lecture='+encodeURIComponent(b.dataset.ex)}));
+}
+async function playerStart(){
+ window.__playerMode=true;
+ const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
+ const src=q.get('lecture')||h.get('lecture');
+ if(src){
+  try{const r=await fetch(src,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const lec=ldParse(await r.text());const bad=ldCheck(lec);if(bad)throw new Error(bad);ldBoot(lec,false)}
+  catch(e){ldOpen(ldT('loadFail',{m:ldErr(e)}))}
+  return;
+ }
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){}
+ if(saved&&!ldCheck(saved)){ldBoot(saved,false);return}
+ ldOpen();
+}
+/* a built lecture page plays its own lecture; the player page (build.py --player) loads one */
+(()=>{
+ let raw=null;try{raw=JSON.parse(document.getElementById('lecture').textContent)}catch(e){}
+ if(raw&&!raw.player&&Array.isArray(raw.chapters)&&raw.chapters.length)bootLecture(raw);
+ else playerStart();
+})();
+</script>
+</body>
+</html>

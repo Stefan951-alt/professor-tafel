@@ -1,0 +1,21 @@
+{
+  "name": "professor-tafel",
+  "displayName": "Professor an der Tafel",
+  "version": "1.1.0",
+  "description": "Turns any study material or topic into an interactive video lecture: a drawn professor (male or female) writes on a chalkboard, points at the lines, speaks with subtitles, sets quizzes, and can be interrupted at any time to answer questions like an online tutor. Works outside Claude too, with any AI.",
+  "author": {
+    "name": "Stefan951-alt",
+    "url": "https://github.com/Stefan951-alt"
+  },
+  "homepage": "https://github.com/Stefan951-alt/professor-tafel",
+  "repository": "https://github.com/Stefan951-alt/professor-tafel",
+  "license": "LicenseRef-Proprietary",
+  "keywords": [
+    "education",
+    "lecture",
+    "tutor",
+    "chalkboard",
+    "learning",
+    "studying"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "title": "The Pythagorean theorem",
+ "course": "School geometry",
+ "language": "en",
+ "summary": "Right triangle with legs a, b and hypotenuse c (opposite the right angle, always the longest side). Theorem: a^2+b^2=c^2. Example 3-4-5 (9+16=25), legs 6 and 8 give c=10. Proof: a square of side a+b holds four copies of the triangle and a tilted square of side c, so (a+b)^2 = 4*(ab/2) + c^2, which simplifies to a^2+b^2=c^2. Applications: ladder of 5 m with its foot 3 m from the wall reaches 4 m high; distance between points (x1,y1) and (x2,y2) is sqrt((x2-x1)^2+(y2-y1)^2); diagonal of a 1x1 square is sqrt(2), about 1.41.",
+ "chapters": [
+  {"title": "Right triangles", "steps": [
+   [{"heading": "The Pythagorean theorem", "say": "Hello and welcome! Today we look at the most famous theorem in geometry. You can interrupt me at any time: press the space bar or the yellow button and just ask."}],
+   [{"write": "Right triangle: one angle is 90°", "say": "We start with a right triangle. That is a triangle with one right angle, ninety degrees."}],
+   [{"write": "Legs $a$, $b$ · hypotenuse $c$", "id": "names", "say": "The two short sides next to the right angle are called legs, a and b. The long side opposite the right angle is the hypotenuse, c."}],
+   [{"point": "names", "say": "The hypotenuse is always the longest side. Keep that in mind, it helps you spot mistakes."}]
+  ]},
+  {"title": "The theorem", "steps": [
+   [{"heading": "a² + b² = c²", "say": "Here is the theorem itself."}],
+   [{"math": "a^2+b^2=c^2", "id": "thm", "color": "yellow", "say": "In every right triangle, a squared plus b squared equals c squared."}],
+   [{"math": "3^2+4^2=9+16=25=5^2", "say": "Let's check it with a triangle with sides three, four and five. Nine plus sixteen is twenty-five, and that is five squared."}],
+   [{"point": "thm", "say": "So if you know two sides, the theorem gives you the third one."}],
+   [{"quiz": "A right triangle has legs 6 and 8. How long is the hypotenuse?", "answer": 10, "hint": "Compute 6² + 8² and take the square root.", "solution": [
+    {"math": "c=\\sqrt{6^2+8^2}=\\sqrt{100}=10", "color": "yellow", "say": "Exactly, ten. Thirty-six plus sixty-four is one hundred, and the square root of that is ten."}]}]
+  ]},
+  {"title": "Why it is true", "steps": [
+   [{"heading": "A proof with four triangles", "say": "Now let's see why the theorem is true. There is a beautiful proof with four copies of our triangle."}],
+   [{"write": "Big square with side $a+b$", "say": "Draw a big square with side a plus b. Inside, place four copies of the triangle, one in each corner."}],
+   [{"write": "Inside: 4 triangles and a tilted square $c^2$", "say": "In the middle, a tilted square with side c remains."}],
+   [{"math": "(a+b)^2=4\\cdot\\tfrac{ab}{2}+c^2", "id": "area", "say": "Now count the area in two ways. The big square has area a plus b, squared. It also equals four triangles of area a b over two, plus c squared."}],
+   [{"math": "a^2+2ab+b^2=2ab+c^2", "say": "Multiply out the left side: a squared plus two a b plus b squared."}],
+   [{"math": "\\Rightarrow\\ a^2+b^2=c^2", "color": "yellow", "say": "Take away two a b on both sides, and the theorem is left."}, {"point": "area", "say": "All of it came from counting one area in two different ways."}]
+  ]},
+  {"title": "Using it", "steps": [
+   [{"heading": "Ladders and distances", "say": "To finish, two typical applications."}],
+   [{"write": "Ladder 5 m, foot 3 m from the wall", "say": "A five metre ladder leans against a wall. Its foot stands three metres away from the wall. How high does it reach?"}],
+   [{"quiz": "How high up the wall does the ladder reach (in metres)?", "answer": 4, "hint": "The ladder is the hypotenuse: h² + 3² = 5².", "solution": [
+    {"math": "h=\\sqrt{5^2-3^2}=\\sqrt{16}=4", "color": "yellow", "say": "Right, four metres. The ladder is the hypotenuse, so here we subtract instead of adding."}]}],
+   [{"math": "d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}", "color": "pink", "say": "The distance between two points in the plane is Pythagoras as well: the differences in x and in y are the legs."}],
+   [{"quiz": "How long is the diagonal of a 1 by 1 square? (two decimal places)", "answer": 1.4142, "tolerance": 0.005, "hint": "Both legs are 1, so d² = 1² + 1².", "solution": [
+    {"math": "d=\\sqrt2\\approx1.41", "color": "yellow", "say": "Exactly, the square root of two, about one point four one. That's the end of this lecture. Well done!"}]}]
+  ]}
+ ]
+}
